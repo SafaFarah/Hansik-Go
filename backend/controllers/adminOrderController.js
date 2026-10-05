@@ -82,16 +82,19 @@ const updateAdminOrderStatus = async (req, res) => {
         const { orderId } = req.params
         const { orderStatus } = req.body
 
-        // Validate the requested status
-        const allowedStatuses = [
-            'pending',
-            'processing',
-            'out_for_delivery',
-            'delivered',
-            'cancelled'
-        ]
+        // Define allowed status transitions
+        const allowedTransitions = {
+            pending: ['processing', 'cancelled'],
+            processing: ['out_for_delivery', 'cancelled'],
+            out_for_delivery: ['delivered'],
+            delivered: [],
+            cancelled: []
+        }
 
-        if (!allowedStatuses.includes(orderStatus)) {
+        // Validate the requested status
+        const validStatuses = Object.keys(allowedTransitions)
+
+        if (!validStatuses.includes(orderStatus)) {
             return res.status(400).json({
                 success: false,
                 message: 'Invalid order status.'
@@ -108,23 +111,34 @@ const updateAdminOrderStatus = async (req, res) => {
             })
         }
 
-        // Prevent changes to completed orders
-        if (
-            order.orderStatus === 'delivered' ||
-            order.orderStatus === 'cancelled'
-        ) {
+        // Check whether this transition is allowed
+        const allowedStatuses =
+            allowedTransitions[order.orderStatus]
+
+        if (!allowedStatuses.includes(orderStatus)) {
             return res.status(400).json({
                 success: false,
-                message: 'This order can no longer be updated.'
+                message: `Cannot change order status from ${order.orderStatus} to ${orderStatus}.`
             })
         }
 
-        //  Update the order status
+        // Require successful payment before processing
+        if (
+            orderStatus === 'processing' &&
+            order.paymentStatus !== 'paid'
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Order must be paid before processing.'
+            })
+        }
+
+        // Update the order status
         order.orderStatus = orderStatus
 
         await order.save()
 
-        // Return the updated order
+        //  Return the updated order
         return res.status(200).json({
             success: true,
             message: 'Order status updated successfully.',
