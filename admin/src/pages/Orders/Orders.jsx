@@ -3,11 +3,13 @@ import { toast } from 'react-toastify'
 import api from '../../services/api'
 import './Orders.css'
 import { LoaderCircle, ClipboardList } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 const Orders = () => {
   const [orders, setOrders] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [activeFilter, setActiveFilter] = useState('all')
+  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -163,7 +165,11 @@ const Orders = () => {
       ) : (
         <div className="orders-list">
           {filteredOrders.map((order) => (
-            <div className="order-card" key={order._id}>
+            <div
+              className="order-card"
+              key={order._id}
+              onClick={() => navigate(`/orders/${order._id}`)}
+            >
               <div className="order-header">
                 <div>
                   <strong>

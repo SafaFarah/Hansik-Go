@@ -32,12 +32,13 @@
   background: #ffffff;
   border: 1px solid #d8dadb;
   border-radius: 10px;
+  cursor: pointer;
 
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .order-card:hover {
-  border-color: #cbd0d4;
+  border-color: #029740;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
 }
 
