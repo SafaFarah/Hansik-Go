@@ -1,5 +1,3 @@
-import UserModel from '../models/userModel.js'
-import FoodModel from '../models/FoodModel.js'
 import OrderModel from '../models/orderModel.js'
 
 
@@ -50,4 +48,33 @@ const getAdminOrders = async (req, res) => {
     }
 }
 
-export { getAdminOrders }
+const getAdminOrder = async (req, res) => {
+    try {
+        const { orderId } = req.params
+
+        // Find the order
+        const order = await OrderModel.findById(orderId)
+
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: 'Order not found.'
+            })
+        }
+
+        // Return the complete order details
+        return res.status(200).json({
+            success: true,
+            order
+        })
+    } catch (error) {
+        console.error('Error getting admin order:', error)
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to retrieve order.'
+        })
+    }
+}
+
+export { getAdminOrders, getAdminOrder }
