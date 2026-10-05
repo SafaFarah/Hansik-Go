@@ -1,7 +1,7 @@
 import express from 'express'
 import authMiddleware from '../middleware/auth.js'
 import { placeOrder, createCheckoutSession, getOrder, getUserOrders, cancelOrder } from '../controllers/orderController.js'
-import { getAdminOrders, getAdminOrder} from '../controllers/adminOrderController.js'
+import { getAdminOrders, getAdminOrder, updateAdminOrderStatus} from '../controllers/adminOrderController.js'
 import adminMiddleware from '../middleware/adminMiddleware.js'
 
 const orderRouter = express.Router()
@@ -20,6 +20,8 @@ orderRouter.get('/list', authMiddleware, getUserOrders)
 orderRouter.get('/admin/list', getAdminOrders)
 
 orderRouter.get('/admin/:orderId', getAdminOrder)
+
+orderRouter.put('/admin/:orderId/status', updateAdminOrderStatus)
 
 orderRouter.get('/:orderId', authMiddleware, getOrder)
 
