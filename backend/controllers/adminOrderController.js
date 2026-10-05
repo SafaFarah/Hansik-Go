@@ -78,6 +78,11 @@ const getAdminOrder = async (req, res) => {
 }
 
 const updateAdminOrderStatus = async (req, res) => {
+
+    const formatStatus = (orderStatus) => {
+        return orderStatus.replaceAll('_', ' ')
+    }
+
     try {
         const { orderId } = req.params
         const { orderStatus } = req.body
@@ -118,7 +123,7 @@ const updateAdminOrderStatus = async (req, res) => {
         if (!allowedStatuses.includes(orderStatus)) {
             return res.status(400).json({
                 success: false,
-                message: `Cannot change order status from ${order.orderStatus} to ${orderStatus}.`
+                message: `Cannot change order status from ${formatStatus(order.orderStatus)} to ${formatStatus(orderStatus)}.`
             })
         }
 
