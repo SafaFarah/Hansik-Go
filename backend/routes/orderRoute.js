@@ -17,11 +17,11 @@ orderRouter.post('/cancel', authMiddleware, cancelOrder)
 // Get orders belonging to the logged-in user
 orderRouter.get('/list', authMiddleware, getUserOrders)
 
-orderRouter.get('/admin/list', getAdminOrders)
+orderRouter.get('/admin/list', authMiddleware, adminMiddleware, getAdminOrders)
 
-orderRouter.get('/admin/:orderId', getAdminOrder)
+orderRouter.get('/admin/:orderId', authMiddleware, adminMiddleware, getAdminOrder)
 
-orderRouter.put('/admin/:orderId/status', updateAdminOrderStatus)
+orderRouter.put('/admin/:orderId/status', authMiddleware, adminMiddleware, updateAdminOrderStatus)
 
 orderRouter.get('/:orderId', authMiddleware, getOrder)
 
