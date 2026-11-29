@@ -19,7 +19,7 @@ const OrderDetails = () => {
     const fetchOrder = async () => {
       try {
         // Get the selected order
-        const response = await api.get(`/order/admin/${orderId}`)
+        const response = await api.get(`/admin/orders/${orderId}`)
 
         if (response.data.success) {
           setOrder(response.data.order)
@@ -70,7 +70,7 @@ const OrderDetails = () => {
 
       // Update the order status
       const response = await api.put(
-        `/order/admin/${orderId}/status`,
+        `/admin/orders/${orderId}/status`,
         {
           orderStatus: pendingStatus
         }

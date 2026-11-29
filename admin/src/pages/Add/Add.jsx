@@ -38,7 +38,7 @@ const Add = () => {
     formData.append("image", image)
 
     try {
-      const response = await api.post("/food/add", formData)
+      const response = await api.post("/admin/food/add", formData)
 
       setData({
         name: "",

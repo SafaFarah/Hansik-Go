@@ -15,7 +15,7 @@ const Orders = () => {
     const fetchOrders = async () => {
       try {
         // Get orders for the admin
-        const response = await api.get('/order/admin/list')
+        const response = await api.get('/admin/orders')
 
         if (response.data.success) {
           setOrders(response.data.orders)

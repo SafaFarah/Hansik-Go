@@ -25,7 +25,7 @@ const List = () => {
     if (!selectedFood) return
     try {
       setIsDeleting(true)
-      const response = await api.delete(`/food/${selectedFood._id}`)
+      const response = await api.delete(`/admin/food/${selectedFood._id}`)
 
       if (response.data.success) {
         setList((prevList) =>
