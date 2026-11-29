@@ -1,6 +1,9 @@
 import express from "express";
 import { addFood, listFood, removeFood } from "../controllers/foodController.js";
 import multer from "multer";
+import authMiddleware from "../middleware/auth.js";
+import adminMiddleware from "../middleware/adminMiddleware.js";
+
 
 const foodRouter = express.Router();
 
@@ -13,9 +16,12 @@ const storage = multer.diskStorage({
 })
 
 const upload = multer({ storage }) 
-foodRouter.post("/add", upload.single("image"), addFood);
-foodRouter.get("/list", listFood);
-foodRouter.delete("/:id", removeFood);
 
+
+foodRouter.get("/list", listFood);
+
+// Admin only
+foodRouter.post("/add", authMiddleware, adminMiddleware, upload.single("image"), addFood);
+foodRouter.delete("/:id", authMiddleware, adminMiddleware, removeFood);
 
 export default foodRouter;
