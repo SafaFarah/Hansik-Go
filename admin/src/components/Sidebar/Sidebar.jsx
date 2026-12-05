@@ -6,15 +6,15 @@ const Sidebar = () => {
   return (
     <aside className='sidebar'>
       <div className='sidebar-options'>
-        <NavLink to='/add' className="sidebar-option">
+        <NavLink to='/admin/add' className="sidebar-option">
           <PlusCircle />
           <p>Add Items</p>
         </NavLink>
-        <NavLink to='/list' className="sidebar-option">
+        <NavLink to='/admin/list' className="sidebar-option">
           <List />
           <p>List Items</p>
         </NavLink>
-        <NavLink to='/orders' className="sidebar-option">
+        <NavLink to='/admin/orders' className="sidebar-option">
           <ShoppingBag />
           <p>Orders</p>
         </NavLink>

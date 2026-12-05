@@ -3,6 +3,7 @@ import { ToastContainer } from 'react-toastify'
 
 import AdminLayout from './components/AdminLayout/AdminLayout'
 
+import Login from './pages/Login/Login'
 import Add from './pages/Add/Add'
 import List from './pages/List/List'
 import Orders from './pages/Orders/Orders'
@@ -15,8 +16,10 @@ const App = () => {
   return (
     <>
       <Routes>
-        <Route path="/" element={<AdminLayout />}>
-          <Route index element={<Navigate to="/orders" replace />} />
+        <Route path="/" element={<Login />} />
+
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="/admin/orders" replace />} />
           <Route path="add" element={<Add />} />
           <Route path="list" element={<List />} />
           <Route path="orders" element={<Orders />} />
@@ -25,7 +28,7 @@ const App = () => {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <ToastContainer/>
+      <ToastContainer />
     </>
   )
 }

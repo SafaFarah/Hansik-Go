@@ -168,7 +168,7 @@ const Orders = () => {
             <div
               className="order-card"
               key={order._id}
-              onClick={() => navigate(`/orders/${order._id}`)}
+              onClick={() => navigate(`/admin/orders/${order._id}`)}
             >
               <div className="order-header">
                 <div>

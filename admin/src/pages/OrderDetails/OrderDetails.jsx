@@ -127,7 +127,7 @@ const OrderDetails = () => {
     <div className="order-details">
       <button
         className="back-button"
-        onClick={() => navigate('/orders')}
+        onClick={() => navigate('/admin/orders')}
       >
         <ArrowLeft size={18} />
         Back to Orders

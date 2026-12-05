@@ -7,7 +7,7 @@ const adminMiddleware = async (req, res, next) => {
         if (!user || user.role !== 'admin') {
             return res.status(403).json({
                 success: false,
-                message: 'Admin access required.'
+                message: 'Access denied. Please sign in with an authorized admin account.'
             })
         }
 
