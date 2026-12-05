@@ -20,9 +20,16 @@ a {
   color: inherit
 }
 
+.app-content {
+    display: flex;
+    min-height: calc(100vh - 80px);
+}
 
-.app-content{
-  display: flex;
+.page-content {
+    flex: 1;
+    min-width: 0;
+    padding: 50px;
+    background: #f7f8fa;
 }
 
 .flex-col {
