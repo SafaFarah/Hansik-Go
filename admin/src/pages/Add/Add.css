@@ -1,5 +1,5 @@
 .orders {
-    width: 100%;
+  width: 100%;
 }
 
 .add form {
@@ -64,13 +64,13 @@
 }
 
 .image-hint {
-    color: #cf2121;
-    font-size: 12px;
-    margin-bottom: 10px;
+  color: #cf2121;
+  font-size: 12px;
+  margin-bottom: 10px;
 }
 
 .upload-image:has(.image-preview) {
-    border: none;
+  border: none;
 }
 
 .add-name label,
@@ -153,8 +153,8 @@
 @media (max-width: 700px) {
 
   .flex-col h1 {
-  font-size: max(1.3vw, 20px);
-}
+    font-size: max(1.3vw, 20px);
+  }
 
 
   .add-category-price {

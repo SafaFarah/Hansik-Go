@@ -65,41 +65,41 @@ const Add = () => {
         <h1>Add New Food</h1>
 
         <div className="add-image flex-col">
-            <label htmlFor="food-image" className="upload-image">
-                {image ? (
-                    <img
-                        src={URL.createObjectURL(image)}
-                        alt="Food preview"
-                        className="image-preview"
-                    />
-                ) : (
-                    <>
-                        <ImagePlus />
-                        <span>Upload Food Image</span>
-                        <small>PNG, JPG or WEBP</small>
-                    </>
-                )}
-            </label>
-
-            <input
-                onChange={(e) => {
-                    const selectedImage = e.target.files[0]
-                    if (selectedImage) {
-                        setImage(selectedImage)
-                    }
-                }}
-                id="food-image"
-                name="image"
-                type="file"
-                accept="image/png, image/jpeg, image/webp"
-                required
-            />
-
-            {image && (
-                <small className="image-hint">
-                    Click the image to change it
-                </small>
+          <label htmlFor="food-image" className="upload-image">
+            {image ? (
+              <img
+                src={URL.createObjectURL(image)}
+                alt="Food preview"
+                className="image-preview"
+              />
+            ) : (
+              <>
+                <ImagePlus />
+                <span>Upload Food Image</span>
+                <small>PNG, JPG or WEBP</small>
+              </>
             )}
+          </label>
+
+          <input
+            onChange={(e) => {
+              const selectedImage = e.target.files[0]
+              if (selectedImage) {
+                setImage(selectedImage)
+              }
+            }}
+            id="food-image"
+            name="image"
+            type="file"
+            accept="image/png, image/jpeg, image/webp"
+            required
+          />
+
+          {image && (
+            <small className="image-hint">
+              Click the image to change it
+            </small>
+          )}
         </div>
 
         <div className="add-name flex-col">

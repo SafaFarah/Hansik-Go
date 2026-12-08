@@ -13,11 +13,11 @@
 }
 
 .navbar-profile {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
 }
-
 
 .profile-name {
   font-size: max(1.3vw, 16px);
@@ -29,7 +29,6 @@
 .profile-button {
   width: clamp(44px, 4vw, 56px);
   height: clamp(44px, 4vw, 56px);
-  padding: 0;
   border: 2px solid #029740;
   border-radius: 50%;
   display: flex;
@@ -52,7 +51,37 @@
   display: block;
 }
 
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 100;
+  min-width: 150px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
 
+.logout-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: #333;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.logout-button:hover {
+  color: #02642B;
+  transform: scale(1.05);
+}
 
 @media (max-width: 600px) {
   .profile-name {
