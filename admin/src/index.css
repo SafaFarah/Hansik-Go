@@ -42,3 +42,14 @@ button:disabled {
     opacity: 0.8;
     cursor: not-allowed;
 }
+
+.auth-loading {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f7f8fa;
+    color: #013215;
+    font-size: 16px;
+    font-weight: 500;
+}
