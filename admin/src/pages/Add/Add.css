@@ -16,7 +16,8 @@
 }
 
 .upload-image {
-  min-height: 170px;
+  width: 200px;
+  height: 200px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -55,11 +56,21 @@
 }
 
 .image-preview {
-  width: 200px;
-  height: 200px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   border-radius: 10px;
   cursor: pointer;
+}
+
+.image-hint {
+    color: #cf2121;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.upload-image:has(.image-preview) {
+    border: none;
 }
 
 .add-name label,
