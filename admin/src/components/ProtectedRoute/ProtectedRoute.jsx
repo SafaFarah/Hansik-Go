@@ -14,7 +14,7 @@ const ProtectedRoute = () => {
         return
       }
       try {
-        await api.get('/api/admin/verify')
+        await api.get('/admin/verify')
         setStatus('authorized')
       } catch (error) {
         localStorage.removeItem('token')
