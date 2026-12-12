@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import './Cart.css'
 import { StoreContext } from '../../context/StoreContext'
-import { Trash2 } from "lucide-react";
+import { Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useNavigate } from 'react-router-dom'
 
 
@@ -10,6 +10,39 @@ const Cart = () => {
   const { cartItems, food_list, removeFromCart, addToCart, getTotalCartAmount, requireAuth } = useContext(StoreContext);
   const subtotal = getTotalCartAmount();
   const navigate = useNavigate();
+
+  const hasItems = food_list.some(
+    item => cartItems[item._id] > 0
+  )
+
+  // Empty cart
+  if (!hasItems) {
+    return (
+      <section className="cart">
+        <div className="empty-cart">
+          <div className="empty-cart-icon">
+            <ShoppingBag size={55} strokeWidth={1.5} />
+          </div>
+
+          <h2>Your cart is empty</h2>
+
+          <p>
+            Looks like you haven't added anything to your cart yet.
+            Explore our menu and find something delicious!
+          </p>
+
+          <button
+            className="continue-shopping-btn"
+            onClick={() => navigate('/')}
+          >
+            Explore Menu
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      </section>
+    )
+  }
+
 
   return (
     <section className="cart">
