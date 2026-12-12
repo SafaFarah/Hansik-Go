@@ -3,12 +3,15 @@ import './Cart.css'
 import { StoreContext } from '../../context/StoreContext'
 import { Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useNavigate } from 'react-router-dom'
+import { calculateDeliveryFee, calculateOrderTotal } from '../../utils/pricing'
 
 
 const Cart = () => {
 
   const { cartItems, food_list, removeFromCart, addToCart, getTotalCartAmount, requireAuth } = useContext(StoreContext);
   const subtotal = getTotalCartAmount();
+  const deliveryFee = calculateDeliveryFee(subtotal)
+  const total = calculateOrderTotal(subtotal)
   const navigate = useNavigate();
 
   const hasItems = food_list.some(
@@ -107,11 +110,18 @@ const Cart = () => {
           </div>
           <div className="summary-row">
             <span>Delivery Fee</span>
-            <span>${subtotal === 0 ? 0 : 5}</span>
+            <span>
+              {deliveryFee === 0 ? 'Free' : `$${deliveryFee.toFixed(2)}`}
+            </span>
           </div>
+          {deliveryFee === 0 && (
+            <p className="free-delivery-message">
+              You've unlocked free delivery!
+            </p>
+          )}
           <div className="summary-row total">
             <strong>Total</strong>
-            <strong> ${subtotal === 0 ? 0 : (subtotal + 5).toFixed(2)}</strong>
+            <strong>${total.toFixed(2)}</strong>
           </div>
           <div className="promo">
             <input type="text" placeholder="Promo Code" />

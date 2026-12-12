@@ -1,15 +1,17 @@
 import { useContext, useState } from 'react'
 import './PlaceOrder.css'
 import { StoreContext } from '../../context/StoreContext';
-import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import { calculateDeliveryFee, calculateOrderTotal } from '../../utils/pricing'
 import api from '../../services/api'
 
 const PlaceOrder = () => {
 
   const { getTotalCartAmount, setShowLogin } = useContext(StoreContext);
   const subtotal = getTotalCartAmount();
-  const navigate = useNavigate()
+  const deliveryFee = calculateDeliveryFee(subtotal)
+  const total = calculateOrderTotal(subtotal)
+
 
   const [data, setData] = useState({
     firstName: '',
@@ -168,11 +170,13 @@ const PlaceOrder = () => {
           </div>
           <div className="summary-row">
             <span>Delivery Fee</span>
-            <span>${subtotal === 0 ? 0 : 5}</span>
+            <span>
+              {deliveryFee === 0 ? 'Free' : `$${deliveryFee.toFixed(2)}`}
+            </span>
           </div>
           <div className="summary-row total">
             <strong>Total</strong>
-            <strong> ${subtotal === 0 ? 0 : (subtotal + 5).toFixed(2)}</strong>
+            <strong>${total.toFixed(2)}</strong>
           </div>
           <button
             className="checkout-btn"
