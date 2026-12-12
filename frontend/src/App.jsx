@@ -13,6 +13,7 @@ import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
 import Verify from './pages/Verify/Verify'
 import MyOrders from './pages/MyOrders/MyOrders'
 import ResetPassword from './pages/ResetPassword/ResetPassword'
+import ScrollToTop from './components/ScrollToTop/ScrollToTop'
 
 
 
@@ -22,6 +23,7 @@ const App = () => {
 
   return (
     <>
+      <ScrollToTop />
       {showLogin && (
         <LoginPopup setShowLogin={setShowLogin} />
       )}
@@ -42,7 +44,7 @@ const App = () => {
           </Route>
         </Routes>
       </main>
-      
+
       <Footer />
       <ToastContainer />
     </>

@@ -3,6 +3,7 @@ import { ToastContainer } from 'react-toastify'
 
 import AdminLayout from './components/AdminLayout/AdminLayout'
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
+import ScrollToTop from './components/ScrollToTop/ScrollToTop'
 
 import Login from './pages/Login/Login'
 import Add from './pages/Add/Add'
@@ -16,6 +17,7 @@ const App = () => {
 
   return (
     <>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Login />} />
 
