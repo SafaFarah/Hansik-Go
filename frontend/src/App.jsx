@@ -14,6 +14,7 @@ import Verify from './pages/Verify/Verify'
 import MyOrders from './pages/MyOrders/MyOrders'
 
 
+
 const App = () => {
 
   const { showLogin, setShowLogin } = useContext(StoreContext)
@@ -26,27 +27,20 @@ const App = () => {
       <main className='app'>
         <Navbar setShowLogin={setShowLogin} />
         <Routes>
+
+          {/* Public routes */}
           <Route path='/' element={<Home />} />
-          < Route path='/cart' element={
-            <ProtectedRoute>
-              <Cart />
-            </ProtectedRoute>} />
-          < Route path='/order' element={
-            <ProtectedRoute>
-              <PlaceOrder />
-            </ProtectedRoute>
-          } />
           <Route path="/verify" element={<Verify />} />
-          <Route
-            path="/orders"
-            element={
-              <ProtectedRoute>
-                <MyOrders />
-              </ProtectedRoute>
-            }
-          />
+
+          {/* Protected routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/order" element={<PlaceOrder />} />
+            <Route path="/orders" element={<MyOrders />} />
+          </Route>
         </Routes>
       </main>
+      
       <Footer />
       <ToastContainer />
     </>
@@ -54,3 +48,4 @@ const App = () => {
 }
 
 export default App
+

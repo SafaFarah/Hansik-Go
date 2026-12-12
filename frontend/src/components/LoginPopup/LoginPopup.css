@@ -114,3 +114,19 @@
 .login-error {
   color: red;
 }
+
+.forgot-password-link {
+    margin-top: -10px;
+}
+
+.login-popup p.forgot-password-link span {
+    color: rgb(236, 15, 15);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.login-success {
+    color: #029740;
+    font-size: 14px;
+    font-weight: 500;
+}

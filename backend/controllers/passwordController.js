@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import transporter from '../config/email.js'
+import UserModel from '../models/userModel.js'
 import validator from 'validator';
 
 
