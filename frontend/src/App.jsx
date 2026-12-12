@@ -12,6 +12,7 @@ import { StoreContext } from './context/StoreContext'
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
 import Verify from './pages/Verify/Verify'
 import MyOrders from './pages/MyOrders/MyOrders'
+import ResetPassword from './pages/ResetPassword/ResetPassword'
 
 
 
@@ -31,6 +32,7 @@ const App = () => {
           {/* Public routes */}
           <Route path='/' element={<Home />} />
           <Route path="/verify" element={<Verify />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
 
           {/* Protected routes */}
           <Route element={<ProtectedRoute />}>
