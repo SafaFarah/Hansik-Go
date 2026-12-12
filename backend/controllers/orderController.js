@@ -7,112 +7,125 @@ import stripe from '../config/stripe.js'
 
 const placeOrder = async (req, res) => {
 
-  try {
-    const userId = req.userId
-    const { address } = req.body
+    const calculateDeliveryFee = (subtotalCent) => {
+        const FREE_DELIVERY_LIMIT = 3000
+        const DELIVERY_FEE = 500
 
-    // Validate the delivery address
-    if (
-      !address ||
-      !address.firstName ||
-      !address.lastName ||
-      !address.email ||
-      !address.street ||
-      !address.city ||
-      !address.state ||
-      !address.zipCode ||
-      !address.country ||
-      !address.phone
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: 'Complete delivery address is required.'
-      })
-    }
-    // Get the user's current cart
-    const user = await UserModel
-      .findById(userId)
-      .select('cartData')
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found.'
-      })
+        return subtotalCent >= FREE_DELIVERY_LIMIT
+            ? 0
+            : DELIVERY_FEE
     }
 
-    const cartData = user.cartData || {}
-    const foodIds = Object.keys(cartData)
+    try {
+        const userId = req.userId
+        const { address } = req.body
 
-    if (foodIds.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Your cart is empty.'
-      })
-    }
+        // Validate the delivery address
+        if (
+            !address ||
+            !address.firstName ||
+            !address.lastName ||
+            !address.email ||
+            !address.street ||
+            !address.city ||
+            !address.state ||
+            !address.zipCode ||
+            !address.country ||
+            !address.phone
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Complete delivery address is required.'
+            })
+        }
+        // Get the user's current cart
+        const user = await UserModel
+            .findById(userId)
+            .select('cartData')
 
-    // Get the current food information and prices from the database
-    const foods = await FoodModel.find({
-      _id: { $in: foodIds }
-    })
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found.'
+            })
+        }
 
-    // every food item in the cart still exists
-    if (foods.length !== foodIds.length) {
-      return res.status(400).json({
-        success: false,
-        message: 'Some items in your cart are no longer available.'
-      })
-    }
-    // Build the order items and calculate the total
-    const items = []
-    let amountCent = 0
+        const cartData = user.cartData || {}
+        const foodIds = Object.keys(cartData)
 
-    for (const food of foods) {
-      const quantity = cartData[food._id.toString()]
+        if (foodIds.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Your cart is empty.'
+            })
+        }
 
-      if (!Number.isInteger(quantity) || quantity < 1) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid cart quantity.'
+        // Get the current food information and prices from the database
+        const foods = await FoodModel.find({
+            _id: { $in: foodIds }
         })
-      }
-      items.push({
-        foodId: food._id,
-        name: food.name,
-        priceCent: food.priceCent,
-        quantity
-      })
-      amountCent += food.priceCent * quantity
+
+        // every food item in the cart still exists
+        if (foods.length !== foodIds.length) {
+            return res.status(400).json({
+                success: false,
+                message: 'Some items in your cart are no longer available.'
+            })
+        }
+        // Build the order items and calculate the total
+        const items = []
+        let amountCent = 0
+
+        for (const food of foods) {
+            const quantity = cartData[food._id.toString()]
+
+            if (!Number.isInteger(quantity) || quantity < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid cart quantity.'
+                })
+            }
+            items.push({
+                foodId: food._id,
+                name: food.name,
+                priceCent: food.priceCent,
+                quantity
+            })
+            amountCent += food.priceCent * quantity
+        }
+        const deliveryFeeCent = calculateDeliveryFee(amountCent)
+        const totalAmountCent = amountCent + deliveryFeeCent
+
+        // Create the order with payment still pending
+        const order = await OrderModel.create({
+            userId,
+            items,
+            amountCent,
+            deliveryFeeCent,
+            totalAmountCent,
+            address,
+            paymentStatus: 'pending',
+            orderStatus: 'pending'
+        })
+
+        // Return the newly created order
+        return res.status(201).json({
+            success: true,
+            message: 'Order created successfully.',
+            orderId: order._id
+        })
+    } catch (error) {
+        console.error('Error placing order:', error)
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to place order.'
+        })
     }
-
-    // Create the order with payment still pending
-    const order = await OrderModel.create({
-      userId,
-      items,
-      amountCent,
-      address,
-      paymentStatus: 'pending',
-      orderStatus: 'pending'
-    })
-
-    // Return the newly created order
-    return res.status(201).json({
-      success: true,
-      message: 'Order created successfully.',
-      orderId: order._id
-    })
-  } catch (error) {
-    console.error('Error placing order:', error)
-
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to place order.'
-    })
-  }
 }
 
 
-  const createCheckoutSession = async (req, res) => {
+const createCheckoutSession = async (req, res) => {
     try {
         const { orderId } = req.body
         const userId = req.userId
@@ -157,6 +170,19 @@ const placeOrder = async (req, res) => {
             },
             quantity: item.quantity
         }))
+
+        if (order.deliveryFeeCent > 0) {
+            lineItems.push({
+                price_data: {
+                    currency: 'usd',
+                    product_data: {
+                        name: 'Delivery Fee'
+                    },
+                    unit_amount: order.deliveryFeeCent
+                },
+                quantity: 1
+            })
+        }
 
         // Create the Stripe Checkout Session
         const session = await stripe.checkout.sessions.create({

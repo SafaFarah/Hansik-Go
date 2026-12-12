@@ -7,11 +7,13 @@ const orderSchema = new mongoose.Schema(
       {
         foodId: { type: mongoose.Schema.Types.ObjectId, ref: 'food', required: true },
         name: { type: String, required: true },
-        priceCent: { type: Number, required: true },
+        priceCent: { type: Number, required: true, min: 0 },
         quantity: { type: Number, required: true, min: 1 }
       }
     ],
-    amountCent: { type: Number, required: true },
+    amountCent: { type: Number, required: true, min: 0 },
+    deliveryFeeCent: { type: Number, required: true, min: 0 },
+    totalAmountCent: { type: Number, required: true, min: 0 },
     address: {
       firstName: { type: String, required: true },
       lastName: { type: String, required: true },
