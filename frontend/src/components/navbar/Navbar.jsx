@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import './Navbar.css'
 import { assets } from '../../assets/assets'
 import { Search, ShoppingBasketIcon, UserRound, Package, LogOut } from 'lucide-react';
@@ -17,6 +17,10 @@ export const Navbar = ({ setShowLogin }) => {
         setToken('')
         navigate('/')
     }
+
+    useEffect(() => {
+        setShowProfileMenu(false)
+    }, [location.pathname])
 
 
     return (
