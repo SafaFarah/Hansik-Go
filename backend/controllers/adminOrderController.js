@@ -1,7 +1,9 @@
 import OrderModel from '../models/orderModel.js'
 
-
-
+/**
+ * Retrieves all orders for the admin dashboard.
+ * Returns a simplified list with customer and order information.
+ */
 const getAdminOrders = async (req, res) => {
     try {
         // Get all orders, newest first
@@ -15,24 +17,20 @@ const getAdminOrders = async (req, res) => {
         // Return only information needed by the admin list
         const formattedOrders = orders.map((order) => ({
             _id: order._id,
-
             customer: {
                 name: `${order.address.firstName} ${order.address.lastName}`,
                 email: order.address.email,
                 phone: order.address.phone
             },
-
             items: order.items.map((item) => ({
                 name: item.name,
                 quantity: item.quantity
             })),
-
             amountCent: order.amountCent,
             paymentStatus: order.paymentStatus,
             orderStatus: order.orderStatus,
             createdAt: order.createdAt
         }))
-
         // Send orders
         return res.status(200).json({
             success: true,
@@ -40,7 +38,6 @@ const getAdminOrders = async (req, res) => {
         })
     } catch (error) {
         console.error('Error getting admin orders:', error)
-
         return res.status(500).json({
             success: false,
             message: 'Failed to retrieve orders.'
@@ -48,20 +45,20 @@ const getAdminOrders = async (req, res) => {
     }
 }
 
+/**
+ * Retrieves a single order by its ID.
+ */
 const getAdminOrder = async (req, res) => {
     try {
         const { orderId } = req.params
-
         // Find the order
         const order = await OrderModel.findById(orderId)
-
         if (!order) {
             return res.status(404).json({
                 success: false,
                 message: 'Order not found.'
             })
         }
-
         // Return the complete order details
         return res.status(200).json({
             success: true,
@@ -77,16 +74,18 @@ const getAdminOrder = async (req, res) => {
     }
 }
 
+/**
+ * Updates an order status after validating the allowed transition.
+ * Processing an order requires successful payment.
+ */
 const updateAdminOrderStatus = async (req, res) => {
 
     const formatStatus = (orderStatus) => {
         return orderStatus.replaceAll('_', ' ')
     }
-
     try {
         const { orderId } = req.params
         const { orderStatus } = req.body
-
         // Define allowed status transitions
         const allowedTransitions = {
             pending: ['processing', 'cancelled'],
@@ -95,38 +94,31 @@ const updateAdminOrderStatus = async (req, res) => {
             delivered: [],
             cancelled: []
         }
-
         // Validate the requested status
         const validStatuses = Object.keys(allowedTransitions)
-
         if (!validStatuses.includes(orderStatus)) {
             return res.status(400).json({
                 success: false,
                 message: 'Invalid order status.'
             })
         }
-
         // Find the order
         const order = await OrderModel.findById(orderId)
-
         if (!order) {
             return res.status(404).json({
                 success: false,
                 message: 'Order not found.'
             })
         }
-
         // Check whether this transition is allowed
         const allowedStatuses =
             allowedTransitions[order.orderStatus]
-
         if (!allowedStatuses.includes(orderStatus)) {
             return res.status(400).json({
                 success: false,
                 message: `Cannot change order status from ${formatStatus(order.orderStatus)} to ${formatStatus(orderStatus)}.`
             })
         }
-
         // Require successful payment before processing
         if (
             orderStatus === 'processing' &&
@@ -137,12 +129,9 @@ const updateAdminOrderStatus = async (req, res) => {
                 message: 'Order must be paid before processing.'
             })
         }
-
         // Update the order status
         order.orderStatus = orderStatus
-
         await order.save()
-
         //  Return the updated order
         return res.status(200).json({
             success: true,
