@@ -1,7 +1,9 @@
 import UserModel from "../models/userModel.js";
 import FoodModel from "../models/FoodModel.js"
 
-// Add food to cart
+/**
+ * Adds one unit of a food item to the user's cart.
+ */
 const addToCart = async (req, res) => {
   try {
     const { foodId } = req.body
@@ -20,7 +22,6 @@ const addToCart = async (req, res) => {
         message: 'Food item not found.'
       })
     }
-
     const user = await UserModel.findByIdAndUpdate(
       userId, { $inc: { [`cartData.${foodId}`]: 1 } })
 
@@ -36,7 +37,6 @@ const addToCart = async (req, res) => {
     })
   } catch (error) {
     console.error('Error adding food to cart:', error)
-
     return res.status(500).json({
       success: false,
       message: 'Failed to add food to cart.'
@@ -44,8 +44,10 @@ const addToCart = async (req, res) => {
   }
 }
 
-
-// Remove food from cart
+/**
+ * Removes one unit of a food item from the user's cart.
+ * Removes the item completely when its quantity reaches zero.
+ */
 const removeFromCart = async (req, res) => {
   try {
     const { foodId } = req.body
@@ -57,7 +59,6 @@ const removeFromCart = async (req, res) => {
         message: 'Food ID is required.'
       })
     }
-
     const user = await UserModel.findById(userId)
     if (!user) {
       return res.status(404).json({
@@ -96,7 +97,9 @@ const removeFromCart = async (req, res) => {
   }
 }
 
-// Get user's cart
+/**
+ * Retrieves the authenticated user's cart contents.
+ */
 const getCart = async (req, res) => {
   try {
     const userId = req.userId

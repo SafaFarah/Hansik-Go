@@ -1,35 +1,33 @@
 import FoodModel from "../models/FoodModel.js";
 import fs from 'fs';
 
-//add food item
+/**
+ * Adds a new food item with its uploaded image.
+ */
 const addFood = async (req, res) => {
-
   try {
     const { name, description, priceCent, category } = req.body
 
-    // Validate required fields
+    // Validate required fields.
     if (!name || !description || !priceCent || !category) {
       return res.status(400).json({
         message: "All food fields are required."
       })
     }
-
-    // Validate image
+    // Ensure an image was uploaded.
     if (!req.file) {
       return res.status(400).json({
         message: "Food image is required."
       })
     }
-
     const price = Number(priceCent)
-
-    // Validate price
+    // Validate the food price.
     if (isNaN(price) || price < 0) {
       return res.status(400).json({
         message: "Price must be a valid positive number."
       })
     }
-
+    // Create the food item.
     const food = await FoodModel.create({
       name,
       image: req.file.filename,
@@ -47,7 +45,9 @@ const addFood = async (req, res) => {
   }
 }
 
-//foods list
+/**
+ * Retrieves all food items from the database.
+ */
 const listFood = async (req, res) => {
   try {
     const foods = await FoodModel.find();
@@ -60,7 +60,9 @@ const listFood = async (req, res) => {
   }
 }
 
-// remove food item
+/**
+ * Deletes a food item and its associated image.
+ */
 const removeFood = async (req, res) => {
   try {
     const { id } = req.params;
@@ -72,14 +74,14 @@ const removeFood = async (req, res) => {
       });
     }
 
-    //remove image
+    // Remove the associated image.
     fs.unlink(`uploads/${food.image}`, (err) => {
       if (err) {
         console.error(err);
       }
     });
 
-    // delete food
+    // Delete the food item from the database.
     await food.deleteOne();
     res.json({ success: true, message: "Food removed successfully." })
 

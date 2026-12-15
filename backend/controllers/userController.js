@@ -1,19 +1,24 @@
 import UserModel from '../models/userModel.js';
 import jwt from 'jsonwebtoken';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import validator from 'validator';
 
-// generate JWT token
+/**
+ * Generates a JWT token for an authenticated user.
+ * @param {string} id - The user's ID.
+ * @returns {string} The signed JWT token.
+ */
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '1d' });
 };
 
-// login user
+/**
+ * Authenticates a user and returns a JWT token.
+ */
 const loginUser = async (req, res) => {
   const { email, password } = req.body;
   try {
-
-    // Validate required fields
+    // Check that all required fields are provided.
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -21,19 +26,19 @@ const loginUser = async (req, res) => {
       });
     }
 
-    // Check if user exists
+    // Find the user by email.
     const user = await UserModel.findOne({ email });
     if (!user) {
       return res.status(401).json({ success: false, message: "Invalid email or password." });
     }
 
-    // Compare the password with user's hashed password
+    // Verify the password.
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: "Invalid email or password." });
     }
-    
-    // Generate a token for the user
+
+    // Generate an authentication token.
     const token = generateToken(user._id);
     return res.status(200).json({ success: true, token });
   } catch (error) {
@@ -42,13 +47,15 @@ const loginUser = async (req, res) => {
   }
 }
 
-// register user
+/**
+ * Validates registration data and creates a new customer account.
+ */
 const registerUser = async (req, res) => {
 
   const { name, email, password } = req.body;
 
   try {
-    // Validate required fields
+    // Check that all required fields are provided.
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -56,25 +63,25 @@ const registerUser = async (req, res) => {
       });
     }
 
-    // Check if user already exists
+    // Validate email format.
+    if (!validator.isEmail(email)) {
+      return res.status(400).json({ success: false, message: "Please enter a valid email." });
+    }
+
+    // Check whether the email is already registered.
     const existingUser = await UserModel.findOne({ email });
     if (existingUser) {
       return res.status(409).json({ success: false, message: "User already exists." });
     }
 
-    // Validate email and password
-    if (!validator.isEmail(email)) {
-      return res.status(400).json({ success: false, message: "Please enter a valid email." });
-    }
-
+    // Validate password strength.
     if (!validator.isStrongPassword(password)) {
       return res.status(400).json({ success: false, message: "Password must be at least 8 characters and include uppercase, lowercase, number, and special character !, @, #, $" });
     }
 
-    // Hash the password
+    // Hash the password before saving it.
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create a new user
+    // Create the user account.
     const user = await UserModel.create({
       name,
       email,
