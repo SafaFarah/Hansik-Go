@@ -37,6 +37,13 @@ const createCheckoutSession = async (req, res) => {
         message: 'Order has already been paid.'
       })
     }
+    // Prevent payment for cancelled orders.
+    if (order.orderStatus === 'cancelled') {
+      return res.status(400).json({
+        success: false,
+        message: 'Cannot pay for a cancelled order.'
+      })
+    }
     // Convert order items into Stripe line items.
     const lineItems = order.items.map((item) => ({
       price_data: {
@@ -136,6 +143,16 @@ const handleStripeWebhook = async (req, res) => {
         })
       }
 
+      // Record late payments without reactivating cancelled orders.
+      if (order.orderStatus === 'cancelled') {
+        order.paymentStatus = 'paid'
+        await order.save()
+
+        return res.status(200).json({
+          received: true
+        })
+      }
+
       // Mark the order as paid and ready for processing.
       order.paymentStatus = 'paid'
       order.orderStatus = 'processing'
@@ -156,4 +173,4 @@ const handleStripeWebhook = async (req, res) => {
     })
   }
 }
-export { createCheckoutSession, handleStripeWebhook}
+export { createCheckoutSession, handleStripeWebhook }
