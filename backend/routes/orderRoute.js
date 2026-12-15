@@ -1,6 +1,8 @@
 import express from 'express'
 import authMiddleware from '../middleware/auth.js'
-import { placeOrder, createCheckoutSession, getOrder, getUserOrders, cancelOrder } from '../controllers/orderController.js'
+import { placeOrder } from '../controllers/orderController.js' 
+import { getOrder, getUserOrders, cancelOrder } from '../controllers/userOrderController.js'
+import { createCheckoutSession } from '../controllers/paymentController.js'
 
 
 const orderRouter = express.Router()

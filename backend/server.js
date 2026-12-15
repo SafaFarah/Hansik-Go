@@ -7,7 +7,7 @@ import cartRouter from "./routes/cartRoute.js"
 import orderRouter from './routes/orderRoute.js'
 import adminRouter from './routes/adminRoute.js'
 import 'dotenv/config'
-import { handleStripeWebhook } from './controllers/orderController.js'
+import { handleStripeWebhook } from './controllers/paymentController.js'
 
 // app config
 
