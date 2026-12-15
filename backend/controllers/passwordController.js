@@ -41,20 +41,28 @@ const forgotPassword = async (req, res) => {
       `${process.env.FRONTEND_URL}/reset-password/${resetToken}`
 
     // Send the reset link to the user's email.
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: user.email,
-      subject: 'HansikGo Password Reset',
-      html: `
-                <h2>Password Reset</h2>
-                <p>You requested to reset your HansikGo password.</p>
-                <p>Click the link below to create a new password:</p>
-                <a href="${resetUrl}">Reset Password</a>
-                <p>This link expires in 15 minutes.</p>
-                <p>If you did not request this, you can ignore this email.</p>
-            `
-    })
+    try {
+      await transporter.sendMail({
+        from: process.env.EMAIL_USER,
+        to: user.email,
+        subject: 'HansikGo Password Reset',
+        html: `
+          <h2>Password Reset</h2>
+          <p>You requested to reset your HansikGo password.</p>
+          <p>Click the link below to create a new password:</p>
+          <a href="${resetUrl}">Reset Password</a>
+          <p>This link expires in 15 minutes.</p>
+          <p>If you did not request this, you can ignore this email.</p>
+        `
+      })
+    } catch (emailError) {
+      // Invalidate the reset token if email delivery fails.
+      user.resetPasswordToken = null
+      user.resetPasswordExpires = null
+      await user.save()
 
+      throw emailError
+    }
     return res.status(200).json({
       success: true,
       message: successMessage
@@ -102,7 +110,6 @@ const resetPassword = async (req, res) => {
 
     // Hash the new password before saving it.
     user.password= await bcrypt.hash(password, 10);
-
     // Invalidate the reset token after use.
     user.resetPasswordToken = null
     user.resetPasswordExpires = null
@@ -120,5 +127,4 @@ const resetPassword = async (req, res) => {
     })
   }
 }
-
 export { forgotPassword, resetPassword };
