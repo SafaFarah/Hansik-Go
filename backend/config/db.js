@@ -1,5 +1,9 @@
 import mongoose from "mongoose";
-import "dotenv/config";
+
+/**
+ * Connects the application to MongoDB.
+ * Exits the process if the connection fails.
+ */
 
 const connectDB = async () => {
   try {
