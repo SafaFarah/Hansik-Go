@@ -67,6 +67,7 @@ const removeFromCart = async (req, res) => {
       })
     }
 
+    // Check whether the item exists in the cart.
     const quantity = user.cartData?.[foodId]
     if (!quantity) {
       return res.status(400).json({
@@ -74,14 +75,23 @@ const removeFromCart = async (req, res) => {
         message: 'Food item is not in the cart.'
       })
     }
+    // decrease the quantity or remove the item.
+    const update = quantity > 1
+      ? { $inc: { [`cartData.${foodId}`]: -1 } }
+      : { $unset: { [`cartData.${foodId}`]: '' } }
 
-    if (quantity > 1) {
-      await UserModel.findByIdAndUpdate(userId, {
-        $inc: { [`cartData.${foodId}`]: -1 }
-      })
-    } else {
-      await UserModel.findByIdAndUpdate(userId, {
-        $unset: { [`cartData.${foodId}`]: '' }
+    const updatedUser = await UserModel.findOneAndUpdate(
+      {
+        _id: userId,
+        [`cartData.${foodId}`]: quantity
+      },
+      update,
+      { new: true }
+    )
+    if (!updatedUser) {
+      return res.status(409).json({
+        success: false,
+        message: 'Cart was updated. Please try again.'
       })
     }
     return res.status(200).json({
@@ -126,5 +136,4 @@ const getCart = async (req, res) => {
     })
   }
 }
-
 export { addToCart, removeFromCart, getCart }
