@@ -1,5 +1,5 @@
 import FoodModel from "../models/FoodModel.js";
-import fs from 'fs';
+import fs from 'fs/promises'
 
 /**
  * Adds a new food item with its uploaded image.
@@ -22,9 +22,9 @@ const addFood = async (req, res) => {
     }
     const price = Number(priceCent)
     // Validate the food price.
-    if (isNaN(price) || price < 0) {
+    if (!Number.isFinite(price) || price <= 0) {
       return res.status(400).json({
-        message: "Price must be a valid positive number."
+        message: "Price must be greater than zero."
       })
     }
     // Create the food item.
@@ -75,11 +75,13 @@ const removeFood = async (req, res) => {
     }
 
     // Remove the associated image.
-    fs.unlink(`uploads/${food.image}`, (err) => {
-      if (err) {
-        console.error(err);
+    try {
+      await fs.unlink(`uploads/${food.image}`)
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        throw error
       }
-    });
+    }
 
     // Delete the food item from the database.
     await food.deleteOne();
