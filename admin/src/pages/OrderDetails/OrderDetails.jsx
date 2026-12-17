@@ -4,6 +4,7 @@ import { toast } from 'react-toastify'
 import { ArrowLeft, LoaderCircle, Package } from 'lucide-react'
 import OrderInfoCards from '../../components/OrderInfoCards/OrderInfoCards'
 import OrderItems from '../../components/OrderItems/OrderItems'
+import OrderStatusControl from '../../components/OrderStatusControl/OrderStatusControl'
 
 import api from '../../services/api'
 import './OrderDetails.css'
@@ -13,8 +14,6 @@ const OrderDetails = () => {
   const navigate = useNavigate()
   const [order, setOrder] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
-  const [pendingStatus, setPendingStatus] = useState('')
 
   useEffect(() => {
     const fetchOrder = async () => {
@@ -56,43 +55,6 @@ const OrderDetails = () => {
     })
   }
 
-  const handleStatusChange = async (event) => {
-    const newStatus = event.target.value
-    if (!newStatus || newStatus === order.orderStatus) {
-      return
-    }
-    setPendingStatus(newStatus)
-  }
-
-  // Update the order status after confirmation.
-  const confirmStatusChange = async () => {
-    try {
-      setIsUpdatingStatus(true)
-      const response = await api.put(
-        `/admin/orders/${orderId}/status`,
-        {
-          orderStatus: pendingStatus
-        }
-      )
-      setOrder(response.data.order)
-      toast.success(response.data.message)
-
-    } catch (error) {
-      console.error('Error updating order status:', error)
-
-      toast.error(
-        error.response?.data?.message ||
-        'Failed to update order status.'
-      )
-    } finally {
-      setIsUpdatingStatus(false)
-      setPendingStatus('')
-    }
-  }
-
-  const cancelStatusChange = () => {
-    setPendingStatus('')
-  }
 
   if (isLoading) {
     return (
@@ -132,39 +94,13 @@ const OrderDetails = () => {
       <div className="order-details-header">
         <div>
           <h2>Order #{order._id.slice(-8)}</h2>
-          <p>{formatDate(order.createdAt)}</p>
+          <p className="order-date">{formatDate(order.createdAt)}</p>
         </div>
-
-        <div className="order-status-section">
-          <div className="current-status">
-            <span>Current Status</span>
-            <strong className={`order-status ${order.orderStatus}`}>
-              {order.orderStatus.replaceAll('_', ' ')}
-            </strong>
-          </div>
-
-          <div className="order-status-control">
-            <label htmlFor="order-status">
-              Update Status
-            </label>
-            <select
-              id="order-status"
-              value=""
-              onChange={handleStatusChange}
-              disabled={
-                isUpdatingStatus ||
-                order.orderStatus === 'delivered' ||
-                order.orderStatus === 'cancelled'
-              }
-            >
-              <option value="" disabled> Select new status </option>
-              <option value="processing">Processing</option>
-              <option value="out_for_delivery">Out for Delivery</option>
-              <option value="delivered">Delivered</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-          </div>
-        </div>
+        <OrderStatusControl
+          orderId={orderId}
+          orderStatus={order.orderStatus}
+          onStatusUpdated={setOrder}
+        />
       </div>
 
       <div className="order-details-grid">
@@ -172,42 +108,6 @@ const OrderDetails = () => {
         <OrderItems order={order} formatPrice={formatPrice} />
       </div>
 
-      {pendingStatus && (
-        <div className="status-modal-overlay">
-          <div className="status-modal">
-            <div className="status-modal-content">
-              <h3>Update Order Status?</h3>
-              <p>
-                Are you sure you want to change the order status to
-                <strong>
-                  {pendingStatus.replaceAll('_', ' ')}
-                </strong>
-                ?
-              </p>
-            </div>
-
-            <div className="status-modal-actions">
-              <button
-                type="button"
-                className="status-modal-cancel"
-                onClick={cancelStatusChange}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="status-modal-confirm"
-                onClick={confirmStatusChange}
-                disabled={isUpdatingStatus}
-              >
-                {isUpdatingStatus
-                  ? 'Updating...'
-                  : 'Confirm'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

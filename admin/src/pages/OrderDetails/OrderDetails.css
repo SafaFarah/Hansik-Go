@@ -2,7 +2,6 @@
   width: 100%;
 }
 
-/* Back button */
 .back-button {
   display: flex;
   align-items: center;
@@ -28,7 +27,6 @@
   background: #f0fdf4;
 }
 
-/* Header */
 .order-details-header {
   display: flex;
   justify-content: space-between;
@@ -47,28 +45,10 @@
   font-weight: 600;
 }
 
-.order-details-header p {
+.order-date p {
   margin-top: 6px;
   color: #818791;
   font-size: 12px;
-}
-
-/* Order status section */
-.order-status-section {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-  padding: 16px 18px;
-  border: 1px solid #e5e7eb;
-  border-radius: 9px;
-  background: #ffffff;
-}
-
-/* Current status */
-.current-status {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
 }
 
 .current-status>span {
@@ -77,91 +57,12 @@
   font-weight: 500;
 }
 
-.current-status .order-status {
-  min-width: 125px;
-  padding: 10px 12px;
-  box-sizing: border-box;
-  border-radius: 6px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-
-/* Order status colors */
-.order-status.pending {
-  background: #fff7ed;
-  color: #f19e0d;
-}
-
-.order-status.processing {
-  background: #eff6ff;
-  color: #2563eb;
-}
-
-.order-status.out_for_delivery {
-  background: #f5f3ff;
-  color: #7c3aed;
-}
-
-.order-status.delivered {
-  background: #ecfdf5;
-  color: #059669;
-}
-
-.order-status.cancelled {
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-/* Update status */
-.order-status-control {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.order-status-control label {
-  color: #6b7280;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.order-status-control select {
-  min-width: 170px;
-  padding: 8px 11px;
-  border: 1px solid #d8dadb;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #374151;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  outline: none;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.order-status-control select:focus {
-  border-color: #02642b;
-  box-shadow: 0 0 0 3px rgba(2, 100, 43, 0.08);
-}
-
-.order-status-control select:disabled {
-  background: #f3f4f6;
-  color: #9ca3af;
-  cursor: not-allowed;
-}
-
-/* Details grid */
 .order-details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
-/* Loading */
 .order-details-loading,
 .order-details-empty {
   width: 100%;
@@ -243,92 +144,6 @@
   }
 }
 
-/* Status confirmation modal */
-.status-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  box-sizing: border-box;
-  background: rgba(0, 0, 0, 0.45);
-}
-
-.status-modal {
-  width: 100%;
-  max-width: 420px;
-  padding: 24px;
-  box-sizing: border-box;
-  border-radius: 10px;
-  background: #ffffff;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
-}
-
-.status-modal-content h3 {
-  margin-bottom: 12px;
-  color: #02642b;
-  font-size: 22px;
-  font-weight: 600;
-}
-
-.status-modal-content p {
-  color: #6b7280;
-  font-size: 16px;
-  line-height: 1.8;
-}
-
-.status-modal-content strong {
-  margin-left: 4px;
-  text-transform: capitalize;
-}
-
-
-.status-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 24px;
-}
-
-.status-modal-actions button {
-  min-width: 90px;
-  padding: 9px 15px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    opacity 0.2s ease;
-}
-
-.status-modal-cancel {
-  border: 1px solid #d8dadb;
-  background: #ffffff;
-  color: #4b5563;
-}
-
-.status-modal-cancel:hover {
-  background: #e9eaeb;
-}
-
-.status-modal-confirm {
-  border: 1px solid #02642b;
-  background: #02642b;
-  color: #ffffff;
-}
-
-.status-modal-confirm:hover {
-  background: #014d21;
-}
-
-.status-modal-actions button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 
 /* Mobile */
 @media (max-width: 600px) {
@@ -366,7 +181,7 @@
     align-items: flex-start;
   }
 
-    .status-modal {
+  .status-modal {
     padding: 20px;
   }
 
