@@ -1,0 +1,55 @@
+.details-card {
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #d8dadb;
+  border-radius: 10px;
+}
+
+.details-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: #02642b;
+}
+
+.details-title h3 {
+  color: #02642b;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.details-card p {
+  margin: 6px 0;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.details-card p strong {
+  color: #02642b;
+}
+
+/* Payment status */
+.payment-status {
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.payment-status.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.payment-status.pending {
+  background: #fef3c7;
+  color: #e9980b;
+}
+
+.payment-status.failed {
+  background: #fee2e2;
+  color: #dc2626;
+}

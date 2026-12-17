@@ -1,0 +1,62 @@
+.order-items-card {
+  grid-column: 1 / -1;
+}
+
+.details-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.details-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid #519e71;
+}
+
+.details-item:last-child {
+  border-bottom: none;
+}
+
+.details-item strong {
+  color: #374151;
+  font-size: 14px;
+}
+
+.details-item p {
+  margin-top: 4px;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+/* Order total */
+.details-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 15px;
+  border-top: 1px solid #d8dadb;
+}
+
+.details-total span {
+  color: #374151;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.details-total strong {
+  color: #02642b;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+
+@media (max-width: 600px) {
+  .details-item {
+    align-items: flex-start;
+  }
+
+}

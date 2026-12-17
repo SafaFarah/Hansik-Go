@@ -1,24 +1,25 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { ArrowLeft, LoaderCircle, Package, User, MapPin, CreditCard } from 'lucide-react'
+import { ArrowLeft, LoaderCircle, Package } from 'lucide-react'
+import OrderInfoCards from '../../components/OrderInfoCards/OrderInfoCards'
+import OrderItems from '../../components/OrderItems/OrderItems'
+
 import api from '../../services/api'
 import './OrderDetails.css'
 
 const OrderDetails = () => {
   const { orderId } = useParams()
   const navigate = useNavigate()
-
   const [order, setOrder] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
-
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
   const [pendingStatus, setPendingStatus] = useState('')
 
   useEffect(() => {
     const fetchOrder = async () => {
       try {
-        // Get the selected order
+        // Fetch the selected order when the order ID changes.
         const response = await api.get(`/admin/orders/${orderId}`)
 
         if (response.data.success) {
@@ -41,10 +42,12 @@ const OrderDetails = () => {
     fetchOrder()
   }, [orderId])
 
+  // Format monetary values stored in cents.
   const formatPrice = (priceCent) => {
-    return `$${(priceCent / 100).toFixed(2)}`
+    return `${(priceCent / 100).toFixed(2)}$`
   }
 
+  // Format the order creation date.
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -55,20 +58,16 @@ const OrderDetails = () => {
 
   const handleStatusChange = async (event) => {
     const newStatus = event.target.value
-
     if (!newStatus || newStatus === order.orderStatus) {
       return
     }
-
-    // Store the selected status for confirmation
     setPendingStatus(newStatus)
   }
 
+  // Update the order status after confirmation.
   const confirmStatusChange = async () => {
     try {
       setIsUpdatingStatus(true)
-
-      // Update the order status
       const response = await api.put(
         `/admin/orders/${orderId}/status`,
         {
@@ -95,7 +94,6 @@ const OrderDetails = () => {
     setPendingStatus('')
   }
 
-
   if (isLoading) {
     return (
       <div className="order-details-loading">
@@ -115,8 +113,7 @@ const OrderDetails = () => {
         <Package size={48} />
         <h2>Order not found</h2>
         <p>This order could not be found.</p>
-
-        <button onClick={() => navigate('/orders')}>
+        <button onClick={() => navigate('/admin/orders')}>
           Back to Orders
         </button>
       </div>
@@ -132,7 +129,6 @@ const OrderDetails = () => {
         <ArrowLeft size={18} />
         Back to Orders
       </button>
-
       <div className="order-details-header">
         <div>
           <h2>Order #{order._id.slice(-8)}</h2>
@@ -142,7 +138,6 @@ const OrderDetails = () => {
         <div className="order-status-section">
           <div className="current-status">
             <span>Current Status</span>
-
             <strong className={`order-status ${order.orderStatus}`}>
               {order.orderStatus.replaceAll('_', ' ')}
             </strong>
@@ -152,7 +147,6 @@ const OrderDetails = () => {
             <label htmlFor="order-status">
               Update Status
             </label>
-
             <select
               id="order-status"
               value=""
@@ -163,135 +157,19 @@ const OrderDetails = () => {
                 order.orderStatus === 'cancelled'
               }
             >
-              <option value="" disabled>
-                Select new status
-              </option>
-
-              <option value="processing">
-                Processing
-              </option>
-
-              <option value="out_for_delivery">
-                Out for Delivery
-              </option>
-
-              <option value="delivered">
-                Delivered
-              </option>
-
-              <option value="cancelled">
-                Cancelled
-              </option>
+              <option value="" disabled> Select new status </option>
+              <option value="processing">Processing</option>
+              <option value="out_for_delivery">Out for Delivery</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
             </select>
           </div>
         </div>
-
       </div>
 
       <div className="order-details-grid">
-
-        {/* Customer */}
-        <div className="details-card">
-          <div className="details-title">
-            <User size={20} />
-            <h3>Customer</h3>
-          </div>
-
-          <p>
-            <strong>
-              {order.address.firstName}{' '}
-              {order.address.lastName}
-            </strong>
-          </p>
-
-          <p>{order.address.email}</p>
-          <p>{order.address.phone}</p>
-        </div>
-
-        {/* Delivery address */}
-        <div className="details-card">
-          <div className="details-title">
-            <MapPin size={20} />
-            <h3>Delivery Address</h3>
-          </div>
-
-          <p>
-            {order.address.street}
-          </p>
-
-          <p>
-            {order.address.city}, {order.address.state}
-          </p>
-
-          <p>
-            {order.address.zipCode}
-          </p>
-
-          <p>
-            {order.address.country}
-          </p>
-        </div>
-
-        {/* Payment */}
-        <div className="details-card">
-          <div className="details-title">
-            <CreditCard size={20} />
-            <h3>Payment</h3>
-          </div>
-          <p>
-            Status:{' '}
-            <strong
-              className={`payment-status ${order.paymentStatus}`}
-            >
-              {order.paymentStatus}
-            </strong>
-          </p>
-          <p>
-            Total:{' '}
-            <strong>
-              {formatPrice(order.amountCent)}
-            </strong>
-          </p>
-        </div>
-
-        {/* Items */}
-        <div className="details-card order-items-card">
-          <div className="details-title">
-            <Package size={20} />
-            <h3>Order Items</h3>
-          </div>
-
-          <div className="details-items">
-            {order.items.map((item) => (
-              <div
-                className="details-item"
-                key={item.foodId}
-              >
-                <div>
-                  <strong>{item.name}</strong>
-                  <p>
-                    Quantity: {item.quantity}
-                  </p>
-                </div>
-
-                <strong>
-                  {formatPrice(
-                    item.priceCent * item.quantity
-                  )}
-                </strong>
-              </div>
-            ))}
-          </div>
-
-          <div className="details-total">
-            <span>Total</span>
-
-            <strong>
-              {formatPrice(order.amountCent)}
-            </strong>
-          </div>
-        </div>
-
+        <OrderInfoCards order={order} formatPrice={formatPrice} />
+        <OrderItems order={order} formatPrice={formatPrice} />
       </div>
 
       {pendingStatus && (
@@ -316,7 +194,6 @@ const OrderDetails = () => {
               >
                 Cancel
               </button>
-
               <button
                 type="button"
                 className="status-modal-confirm"
@@ -334,5 +211,4 @@ const OrderDetails = () => {
     </div>
   )
 }
-
 export default OrderDetails
