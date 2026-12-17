@@ -30,18 +30,21 @@ const Login = () => {
   const onSubmitHandler = async (e) => {
     e.preventDefault()
 
+    if (isLoading) return
+
     setIsLoading(true)
     setErrorMessage('')
 
     try {
-      // Login
       const response = await api.post('/user/login', data)
 
       const token = response.data.token
+      if (!token) {
+        throw new Error('Authentication token was not provided.')
+      }
 
       localStorage.setItem('token', token)
 
-      // Verify admin access
       await api.get('/admin/verify')
       navigate('/admin', { replace: true })
 
@@ -50,6 +53,7 @@ const Login = () => {
 
       setErrorMessage(
         error.response?.data?.message ||
+        error.message ||
         'Something went wrong.'
       )
     } finally {

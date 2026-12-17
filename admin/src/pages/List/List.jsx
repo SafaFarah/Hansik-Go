@@ -2,7 +2,7 @@ import './List.css'
 import api from '../../services/api'
 import { useState, useEffect, useCallback } from 'react'
 import { toast } from 'react-toastify'
-import { Trash2 } from "lucide-react"
+import { Utensils, Trash2 } from "lucide-react"
 
 const List = () => {
 
@@ -55,9 +55,9 @@ const List = () => {
     }
   }
 
-    useEffect(() => {
-        fetchList()
-    }, [fetchList])
+  useEffect(() => {
+    fetchList()
+  }, [fetchList])
 
   return (
     <div className='list add flex-col'>
@@ -77,7 +77,7 @@ const List = () => {
       ) : list.length === 0 ? (
         <div className="list-state empty-state">
           <div className="empty-icon">
-            <Trash2 size={28} />
+            <Utensils size={28} />
           </div>
           <h3>No food items yet</h3>
           <p>
