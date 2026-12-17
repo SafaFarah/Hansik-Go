@@ -4,8 +4,11 @@ import { forgotPassword, resetPassword } from "../controllers/passwordController
 
 const userRouter = express.Router();
 
+// User authentication routes.
 userRouter.post("/register", registerUser);
 userRouter.post("/login", loginUser);
+
+// Password recovery routes.
 userRouter.post('/forgot-password', forgotPassword)
 userRouter.post('/reset-password/:token', resetPassword)
 

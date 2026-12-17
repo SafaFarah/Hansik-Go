@@ -5,7 +5,7 @@ import { addToCart, removeFromCart, getCart} from "../controllers/cartController
 
 const cartRouter = express.Router();
 
-
+// All cart operations require user authentication.
 cartRouter.post('/add', authMiddleware, addToCart)
 cartRouter.post('/remove', authMiddleware, removeFromCart)
 cartRouter.get('/get', authMiddleware, getCart)
