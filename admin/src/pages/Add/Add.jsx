@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import './Add.css'
 import { ImagePlus } from 'lucide-react'
 import api from '../../services/api'
@@ -16,6 +16,20 @@ const Add = () => {
 
   const [isLoading, setIsLoading] = useState(false)
 
+  const fileInputRef = useRef(null)
+  const [previewUrl, setPreviewUrl] = useState('')
+
+  // Create and clean up the temporary image preview URL.
+  useEffect(() => {
+    if (!image) {
+      setPreviewUrl('')
+      return
+    }
+    const objectUrl = URL.createObjectURL(image)
+    setPreviewUrl(objectUrl)
+    return () => URL.revokeObjectURL(objectUrl)
+  }, [image])
+
   const onChangeHandler = (e) => {
     const { name, value } = e.target;
     setData(prev => ({
@@ -25,9 +39,7 @@ const Add = () => {
   }
 
   const onSubmitHandler = async (e) => {
-
     e.preventDefault();
-
     setIsLoading(true)
 
     const formData = new FormData();
@@ -47,6 +59,9 @@ const Add = () => {
         category: ""
       })
       setImage(null)
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
       toast.success(response.data.message)
 
     } catch (error) {
@@ -68,7 +83,7 @@ const Add = () => {
           <label htmlFor="food-image" className="upload-image">
             {image ? (
               <img
-                src={URL.createObjectURL(image)}
+                src={previewUrl}
                 alt="Food preview"
                 className="image-preview"
               />
@@ -83,13 +98,11 @@ const Add = () => {
 
           <input
             onChange={(e) => {
-              const selectedImage = e.target.files[0]
-              if (selectedImage) {
-                setImage(selectedImage)
-              }
+              setImage(e.target.files?.[0] || null)
             }}
             id="food-image"
             name="image"
+            ref={fileInputRef}
             type="file"
             accept="image/png, image/jpeg, image/webp"
             required

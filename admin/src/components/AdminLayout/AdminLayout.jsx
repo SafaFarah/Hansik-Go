@@ -10,7 +10,7 @@ const AdminLayout = () => {
 
             <main className="app-content">
                 <Sidebar />
-
+                {/* Render the active admin page inside the shared layout. */}
                 <section className="page-content">
                     <Outlet />
                 </section>
