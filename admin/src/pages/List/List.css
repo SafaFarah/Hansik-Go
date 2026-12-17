@@ -5,6 +5,95 @@
   margin-bottom: 10px;
 }
 
+
+/* Loading, empty and error states */
+.list-state {
+  width: 100%;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 30px 20px;
+  text-align: center;
+  border: 1px solid #eeeeee;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #555555;
+}
+
+.list-state p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Loading state */
+
+.loading-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid #eeeeee;
+  border-top-color: #013215;
+  border-radius: 50%;
+  animation: list-spin 0.8s linear infinite;
+}
+
+.loading-state p {
+  color: #777777;
+}
+
+@keyframes list-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Empty state */
+.empty-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #fff0ed;
+  color: #013215;
+}
+
+.empty-state h3 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.empty-state p {
+  max-width: 320px;
+  color: #777777;
+}
+
+/* Error state */
+.error-state p {
+  color: #013215;
+}
+
+.retry-btn {
+  padding: 9px 20px;
+  border: none;
+  border-radius: 5px;
+  background-color: #029740;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.retry-btn:hover {
+  background-color: #017d35;
+  transform: translateY(-1px);
+}
+
 .list-table {
   border: 1px solid #9BFDC4;
   border-radius: 10px;
@@ -144,6 +233,11 @@
 
   .list-table .title {
     display: none;
+  }
+
+  .list-state {
+    min-height: 220px;
+    padding: 24px 15px;
   }
 
   .list-table-format img {
