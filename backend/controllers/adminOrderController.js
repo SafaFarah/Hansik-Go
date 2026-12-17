@@ -10,7 +10,7 @@ const getAdminOrders = async (req, res) => {
         const orders = await OrderModel
             .find({})
             .select(
-                '_id address.firstName address.lastName address.email address.phone items.name items.quantity amountCent paymentStatus orderStatus createdAt'
+                '_id address.firstName address.lastName address.email address.phone items.name items.quantity amountCent totalAmountCent paymentStatus orderStatus createdAt'
             )
             .sort({ createdAt: -1 })
 
@@ -27,6 +27,7 @@ const getAdminOrders = async (req, res) => {
                 quantity: item.quantity
             })),
             amountCent: order.amountCent,
+            totalAmountCent: order.totalAmountCent,
             paymentStatus: order.paymentStatus,
             orderStatus: order.orderStatus,
             createdAt: order.createdAt

@@ -3,18 +3,17 @@ import { toast } from 'react-toastify'
 import api from '../../services/api'
 import './Orders.css'
 import { LoaderCircle, ClipboardList } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import OrderCard from '../../components/OrderCard/OrderCard'
 
 const Orders = () => {
   const [orders, setOrders] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [activeFilter, setActiveFilter] = useState('all')
-  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        // Get orders for the admin
+
         const response = await api.get('/admin/orders')
 
         if (response.data.success) {
@@ -65,21 +64,6 @@ const Orders = () => {
     return true
   })
 
-  // Format cents as a USD price
-  const formatPrice = (priceCent) => {
-    return `$${(priceCent / 100).toFixed(2)}`
-  }
-
-  // Format the order date clearly
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
-  }
-
-  // Loading state
   if (isLoading) {
     return (
       <div className="orders-loading">
@@ -165,54 +149,7 @@ const Orders = () => {
       ) : (
         <div className="orders-list">
           {filteredOrders.map((order) => (
-            <div
-              className="order-card"
-              key={order._id}
-              onClick={() => navigate(`/admin/orders/${order._id}`)}
-            >
-              <div className="order-header">
-                <div>
-                  <strong>
-                    Order #{order._id.slice(-8)}
-                  </strong>
-                  <p>
-                    {formatDate(order.createdAt)}
-                  </p>
-                </div>
-                <span className={`order-status ${order.orderStatus}`}>
-                  {order.orderStatus.replaceAll('_', ' ')}
-                </span>
-              </div>
-
-              <div className="order-customer">
-                <strong>{order.customer.name}</strong>
-                <p>{order.customer.phone}</p>
-                <p>{order.customer.email}</p>
-              </div>
-
-              <div className="order-items">
-                {order.items.map((item, index) => (
-                  <p key={index}>
-                    {item.name} x {item.quantity}
-                  </p>
-                ))}
-              </div>
-
-              <div className="order-payment">
-                <span>
-                  Payment:
-                  <strong
-                    className={`payment-status ${order.paymentStatus}`}
-                  >
-                    {order.paymentStatus}
-                  </strong>
-                </span>
-
-                <strong>
-                  {formatPrice(order.amountCent)}
-                </strong>
-              </div>
-            </div>
+            <OrderCard key={order._id} order={order} />
           ))}
         </div>
       )}

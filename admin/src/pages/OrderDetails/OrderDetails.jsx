@@ -5,6 +5,7 @@ import { ArrowLeft, LoaderCircle, Package } from 'lucide-react'
 import OrderInfoCards from '../../components/OrderInfoCards/OrderInfoCards'
 import OrderItems from '../../components/OrderItems/OrderItems'
 import OrderStatusControl from '../../components/OrderStatusControl/OrderStatusControl'
+import { formatPrice, formatDate } from '../../utils/formatters'
 
 import api from '../../services/api'
 import './OrderDetails.css'
@@ -40,21 +41,6 @@ const OrderDetails = () => {
     }
     fetchOrder()
   }, [orderId])
-
-  // Format monetary values stored in cents.
-  const formatPrice = (priceCent) => {
-    return `${(priceCent / 100).toFixed(2)}$`
-  }
-
-  // Format the order creation date.
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
-  }
-
 
   if (isLoading) {
     return (
