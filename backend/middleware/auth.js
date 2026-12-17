@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken'
 
+// Verifies the JWT token and attaches the user ID to the request.
 const authMiddleware = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization
@@ -12,9 +13,7 @@ const authMiddleware = (req, res, next) => {
     }
 
     const token = authHeader.split(' ')[1]
-
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
-
     req.userId = decoded.id
 
     next()
