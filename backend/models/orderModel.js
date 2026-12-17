@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 
+// Defines the order data structure and its payment and delivery information.
 const orderSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true },
@@ -11,9 +12,12 @@ const orderSchema = new mongoose.Schema(
         quantity: { type: Number, required: true, min: 1 }
       }
     ],
+
+    // All monetary values are stored in cents.
     amountCent: { type: Number, required: true, min: 0 },
     deliveryFeeCent: { type: Number, required: true, min: 0 },
     totalAmountCent: { type: Number, required: true, min: 0 },
+    
     address: {
       firstName: { type: String, required: true },
       lastName: { type: String, required: true },

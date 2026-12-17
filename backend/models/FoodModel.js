@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 
+// Defines the food item data structure.
 const foodSchema = new mongoose.Schema({
   name: {type:String,required:true},
   image: {type:String,required:true},
