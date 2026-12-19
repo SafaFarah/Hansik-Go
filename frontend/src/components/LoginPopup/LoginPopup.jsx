@@ -36,11 +36,11 @@ const LoginPopup = ({ setShowLogin }) => {
 
   const onForgotPasswordHandler = async (e) => {
     e.preventDefault()
+    if (isLoading) return
 
     setIsLoading(true)
     setErrorMessage('')
     setSuccessMessage('')
-
     try {
       const response = await api.post('/user/forgot-password', {
         email: data.email
@@ -60,6 +60,8 @@ const LoginPopup = ({ setShowLogin }) => {
 
   const onSubmitHandler = async (e) => {
     e.preventDefault()
+    if (isLoading) return
+
     setIsLoading(true)
     setErrorMessage('')
 
@@ -68,18 +70,14 @@ const LoginPopup = ({ setShowLogin }) => {
         currentState === 'Login' ? '/user/login' : '/user/register',
         data
       )
-
       if (!response.data.success || !response.data.token) {
         setErrorMessage(response.data.message || 'Authentication failed.')
         return
       }
-
       const token = response.data.token
-
       localStorage.setItem('token', token)
       setToken(token)
       setShowLogin(false)
-
       navigate(redirectPath, { replace: true })
 
     } catch (error) {
@@ -91,13 +89,21 @@ const LoginPopup = ({ setShowLogin }) => {
     }
   }
 
+  const resetMessages = () => {
+    setErrorMessage('')
+    setSuccessMessage('')
+  }
 
   return (
     <div className='login-popup'>
       <form onSubmit={forgotPassword ? onForgotPasswordHandler : onSubmitHandler} className='login-popup-container'>
         <div className="login-popup-title">
           <h2>{currentState}</h2>
-          <X onClick={() => setShowLogin(false)} className='close-popup' />
+          <button type="button" className="close-popup"
+            onClick={() => setShowLogin(false)}
+          >
+            <X />
+          </button>
         </div>
 
         <div className='login-popup-inputs'>
@@ -140,9 +146,7 @@ const LoginPopup = ({ setShowLogin }) => {
               )}
             </>
           )}
-
         </div>
-
         <button disabled={isLoading}>
           {isLoading
             ? 'Please wait...'
@@ -153,13 +157,12 @@ const LoginPopup = ({ setShowLogin }) => {
                 : 'Log in'
           }
         </button>
-
         {currentState === 'Login' && !forgotPassword && (
           <p className="forgot-password-link">
             <span onClick={() => {
               setForgotPassword(true)
-              setErrorMessage('')
-              setSuccessMessage('')
+              setData(prev => ({ ...prev, password: '' }))
+              resetMessages()
             }}>
               Forgot password?
             </span>
@@ -176,8 +179,8 @@ const LoginPopup = ({ setShowLogin }) => {
             Remember your password?{' '}
             <span onClick={() => {
               setForgotPassword(false)
-              setErrorMessage('')
-              setSuccessMessage('')
+              setData(prev => ({ ...prev, password: '' }))
+              resetMessages()
             }}>
               Back to Login
             </span>
@@ -185,14 +188,20 @@ const LoginPopup = ({ setShowLogin }) => {
         ) : currentState === "Login" ? (
           <p>
             Create a new account?{' '}
-            <span onClick={() => setCurrentState("Sign Up")}>
+            <span onClick={() => {
+              setCurrentState('Sign Up')
+              resetMessages()
+            }}>
               Click here
             </span>
           </p>
         ) : (
           <p>
             Already have an account?{' '}
-            <span onClick={() => setCurrentState("Login")}>
+            <span onClick={() => {
+              setCurrentState('Login')
+              resetMessages()
+            }}>
               Login here
             </span>
           </p>
@@ -201,5 +210,4 @@ const LoginPopup = ({ setShowLogin }) => {
     </div>
   )
 }
-
 export default LoginPopup
