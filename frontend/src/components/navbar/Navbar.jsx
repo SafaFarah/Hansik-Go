@@ -15,7 +15,8 @@ export const Navbar = ({ setShowLogin }) => {
     const handleLogout = () => {
         localStorage.removeItem('token')
         setToken('')
-        navigate('/')
+        setShowProfileMenu(false)
+        navigate('/', { replace: true })
     }
 
     useEffect(() => {

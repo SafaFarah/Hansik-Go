@@ -27,16 +27,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #013215;
-}
-
-.close-popup {
-  width: 30px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
+  color: #0e5a2d;
 }
 
 .login-popup-inputs {
@@ -52,7 +43,7 @@
   border-radius: 4px;
 }
 
-.login-popup-container button {
+.login-button {
   border: none;
   padding: 10px;
   border-radius: 4px;
@@ -60,6 +51,19 @@
   background-color: #029740;
   font-size: 15px;
   cursor: pointer;
+}
+
+.close-popup {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: black;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .logn-popup-condition {

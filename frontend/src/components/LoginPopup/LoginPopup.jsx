@@ -102,7 +102,7 @@ const LoginPopup = ({ setShowLogin }) => {
           <button type="button" className="close-popup"
             onClick={() => setShowLogin(false)}
           >
-            <X />
+            <X size={20}/>
           </button>
         </div>
 
@@ -147,7 +147,7 @@ const LoginPopup = ({ setShowLogin }) => {
             </>
           )}
         </div>
-        <button disabled={isLoading}>
+        <button className="login-button"disabled={isLoading}>
           {isLoading
             ? 'Please wait...'
             : forgotPassword

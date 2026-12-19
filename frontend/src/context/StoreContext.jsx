@@ -61,7 +61,7 @@ const StoreContextProvider = (props) => {
 
     // Add food
     const addToCart = async (itemId) => {
-        if (!token) return
+        if (!requireAuth()) return
         try {
             const response = await api.post('/cart/add', { foodId: itemId })
             if (response.data.success) {
@@ -79,7 +79,10 @@ const StoreContextProvider = (props) => {
 
     // Remove food
     const removeFromCart = async (itemId) => {
-        if (!token) return
+        if (!requireAuth()) {
+            setCartItems({})
+            return
+        }
         try {
             const response = await api.post('/cart/remove', { foodId: itemId })
             if (response.data.success) {
@@ -123,7 +126,7 @@ const StoreContextProvider = (props) => {
 
     const contextValue = {
         food_list,
-        
+
         cartItems,
         addToCart,
         removeFromCart,
