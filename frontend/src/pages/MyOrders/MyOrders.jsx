@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import { Package, CalendarDays, ShoppingBag, CreditCard, ReceiptText, Clock3, CircleCheck, Truck, XCircle, ClipboardList, LoaderCircle } from 'lucide-react'
+import { formatDate, formatPrice } from '../../utils/formatters'
 import api from '../../services/api'
+import { useNavigate } from 'react-router-dom'
 import './MyOrders.css'
 
 const MyOrders = () => {
     const [orders, setOrders] = useState([])
     const [isLoading, setIsLoading] = useState(true)
+    const navigate = useNavigate()
 
     useEffect(() => {
         const fetchOrders = async () => {
             try {
-                // Get the logged-in user's orders
                 const response = await api.get('/order/list')
                 setOrders(response.data.orders)
 
@@ -27,20 +29,6 @@ const MyOrders = () => {
         }
         fetchOrders()
     }, [])
-
-    // Format cents as a USD price
-    const formatPrice = (priceCent) => {
-        return `$${(priceCent / 100).toFixed(2)}`
-    }
-
-    // Format the order date clearly
-    const formatDate = (date) => {
-        return new Date(date).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        })
-    }
 
     // Return an icon according to the order status
     const getOrderStatusIcon = (status) => {
@@ -61,7 +49,6 @@ const MyOrders = () => {
                 return <Clock3 size={16} />
         }
     }
-
     // Format status text for the customer
     const formatStatus = (status) => {
         return status.replaceAll('_', ' ')
@@ -97,6 +84,12 @@ const MyOrders = () => {
                     <p>
                         You haven't placed any orders yet.
                     </p>
+                    <button
+                        type="button"
+                        onClick={() => navigate('/')}
+                    >
+                        Explore Menu
+                    </button>
                 </section>
             </main>
         )
@@ -104,15 +97,12 @@ const MyOrders = () => {
 
     return (
         <main className="my-orders">
-
             {/* Page header */}
             <section className="orders-page-header">
-
                 <div className="page-title">
                     <div className="page-title-icon">
                         <Package size={42} />
                     </div>
-
                     <div>
                         <h1>My Orders</h1>
                         <p>
@@ -120,14 +110,12 @@ const MyOrders = () => {
                         </p>
                     </div>
                 </div>
-
                 <div className="orders-count">
                     <strong>{orders.length}</strong>
                     <span>
                         {orders.length === 1 ? 'Order' : 'Orders'}
                     </span>
                 </div>
-
             </section>
 
             {/* Orders */}
@@ -167,12 +155,10 @@ const MyOrders = () => {
 
                         {/* Ordered items */}
                         <div className="order-items-section">
-
                             <div className="section-heading">
                                 <ShoppingBag size={18} />
                                 <h3>Items</h3>
                             </div>
-
                             <div className="order-items">
                                 {order.items.map((item) => (
                                     <div
@@ -185,7 +171,6 @@ const MyOrders = () => {
                                                 Quantity: {item.quantity}
                                             </p>
                                         </div>
-
                                         <span className="item-price">
                                             {formatPrice(
                                                 item.priceCent *
@@ -195,41 +180,42 @@ const MyOrders = () => {
                                     </div>
                                 ))}
                             </div>
-
                         </div>
-
                         {/* Order summary */}
                         <footer className="order-footer">
-
+                            <h3>Order Summary</h3>
                             <div className="order-summary-item">
-                                <div className="summary-label">
-                                    <CreditCard size={17} />
-                                    <span>Payment:</span>
-                                </div>
-
-                                <strong
-                                    className={`payment-status ${order.paymentStatus}`}
-                                >
+                                <span>Payment Status</span>
+                                <strong className={`payment-status ${order.paymentStatus}`}>
                                     {order.paymentStatus}
                                 </strong>
                             </div>
-
                             <div className="order-summary-item">
-                                <div className="summary-label">
-                                    <ReceiptText size={17} />
-                                    <span>Total: </span>
-                                </div>
+                                <span>Subtotal</span>
+                                <strong>{formatPrice(order.amountCent)}</strong>
+                            </div>
+                            <div className="order-summary-item">
+                                <span>Delivery Fee</span>
+                                <strong>
+                                    {order.deliveryFeeCent === 0
+                                        ? 'Free'
+                                        : formatPrice(order.deliveryFeeCent ?? 0)}
+                                </strong>
+                            </div>
+                            <div className="order-summary-item order-total-row">
+                                <strong>Total</strong>
                                 <strong className="order-total">
-                                    {formatPrice(order.amountCent)}
+                                    {formatPrice(
+                                        order.totalAmountCent ??
+                                        (order.amountCent + (order.deliveryFeeCent ?? 0))
+                                    )}
                                 </strong>
                             </div>
                         </footer>
                     </article>
                 ))}
             </section>
-
         </main>
     )
 }
-
 export default MyOrders

@@ -215,29 +215,42 @@
     white-space: nowrap;
 }
 
-
 .order-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    padding: 18px 22px;
-    background: #fafafa;
+    padding: 20px 24px;
     border-top: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.order-footer h3 {
+    font-size: 17px;
+    color: #333;
+    margin-bottom: 4px;
 }
 
 .order-summary-item {
     display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 12px;
+    color: #666;
+    font-size: 14px;
 }
 
-.summary-label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #777;
-    font-size: 15px;
+.order-summary-item strong {
+    color: #333;
+}
+
+.order-total-row {
+    padding-top: 14px;
+    margin-top: 4px;
+    border-top: 1px solid #eee;
+    font-size: 16px;
+}
+
+.order-total-row .order-total {
+    color: #02642B;
 }
 
 .payment-status {
@@ -262,10 +275,6 @@
     font-size: 16px;
 }
 
-
-/* =========================
-   Loading
-========================= */
 
 .orders-loading,
 .orders-empty {
@@ -301,9 +310,6 @@
     }
 }
 
-/* =========================
-   Empty Orders
-========================= */
 .empty-icon {
     width: 80px;
     height: 80px;
@@ -315,6 +321,31 @@
     border-radius: 50%;
 }
 
+.orders-empty button {
+    border: none;
+    padding: 12px 20px;
+    margin-top: 20px;
+    border-radius: 8px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #02642B;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.orders-empty button:hover {
+    background: #014d21;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(2, 100, 43, 0.2);
+}
 
 @media (max-width: 700px) {
     .my-orders {
