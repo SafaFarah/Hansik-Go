@@ -8,7 +8,6 @@ export const StoreContext = createContext(null)
 const StoreContextProvider = (props) => {
     const [food_list, setFoodList] = useState([]);
     const [cartItems, setCartItems] = useState({});
-
     const [showLogin, setShowLogin] = useState(false)
 
     const storedToken = localStorage.getItem("token")
@@ -19,6 +18,9 @@ const StoreContextProvider = (props) => {
     const [token, setToken] = useState(
         validToken ? storedToken : ""
     )
+
+    const [isFoodLoading, setIsFoodLoading] = useState(true)
+    const [isCartLoading, setIsCartLoading] = useState(true)
 
     const requireAuth = () => {
         if (!token || !isTokenValid(token)) {
@@ -40,6 +42,8 @@ const StoreContextProvider = (props) => {
             toast.error(
                 error.response?.data?.message || "Failed to load food items."
             )
+        } finally {
+            setIsFoodLoading(false)
         }
     }
 
@@ -56,6 +60,8 @@ const StoreContextProvider = (props) => {
             toast.error(
                 error.response?.data?.message || "Failed to load your cart."
             )
+        } finally {
+            setIsCartLoading(false)
         }
     }
 
@@ -126,6 +132,8 @@ const StoreContextProvider = (props) => {
 
     const contextValue = {
         food_list,
+        isFoodLoading,
+        isCartLoading,
 
         cartItems,
         addToCart,

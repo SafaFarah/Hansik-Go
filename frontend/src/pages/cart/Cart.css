@@ -68,7 +68,6 @@
 .item-price {
     margin: 0;
     font-size: max(1vw, 16px);
-    ;
     font-weight: 600;
     color: #008a3a;
 }
@@ -229,6 +228,14 @@
     background: #02491e;
 }
 
+.cart-loading {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #013215;
+}
 
 .empty-cart {
     min-height: 55vh;

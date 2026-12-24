@@ -3,20 +3,24 @@ import './Cart.css'
 import { StoreContext } from '../../context/StoreContext'
 import { Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useNavigate } from 'react-router-dom'
-import { calculateDeliveryFee, calculateOrderTotal } from '../../utils/pricing'
+import { calculateDeliveryFee } from '../../utils/pricing'
 
 
 const Cart = () => {
 
-  const { cartItems, food_list, removeFromCart, addToCart, getTotalCartAmount, requireAuth } = useContext(StoreContext);
+  const { cartItems, food_list, removeFromCart, addToCart, getTotalCartAmount, requireAuth, isFoodLoading, isCartLoading } = useContext(StoreContext);
   const subtotal = getTotalCartAmount();
   const deliveryFee = calculateDeliveryFee(subtotal)
-  const total = calculateOrderTotal(subtotal)
+  const total = subtotal + deliveryFee
   const navigate = useNavigate();
 
-  const hasItems = food_list.some(
-    item => cartItems[item._id] > 0
+  const hasItems = Object.values(cartItems).some(
+    quantity => quantity > 0
   )
+
+  if (isFoodLoading || isCartLoading) {
+    return <div className="cart-loading">Loading cart...</div>
+  }
 
   // Empty cart
   if (!hasItems) {
@@ -52,8 +56,9 @@ const Cart = () => {
       <h1 className="cart-heading">Your Order</h1>
       <div className="cart-content">
         <div className="cart-list">
-          {food_list.map((item) => {
-            if (cartItems[item._id] > 0) {
+          {food_list
+            .filter(item => cartItems[item._id] > 0)
+            .map((item) => {
               return (
                 <div key={item._id} className="cart-card">
                   <div className="cart-image">
@@ -69,14 +74,12 @@ const Cart = () => {
                     <div className="quantity">
                       {cartItems[item._id] === 1 ? (
                         <button className="delete-btn" onClick={() => {
-                          if (!requireAuth()) return
                           removeFromCart(item._id)
                         }}>
                           <Trash2 />
                         </button>
                       ) : (
                         <button className="minus-btn" onClick={() => {
-                          if (!requireAuth()) return
                           removeFromCart(item._id)
                         }}>
                           -
@@ -85,7 +88,6 @@ const Cart = () => {
                       <span>{cartItems[item._id]}</span>
 
                       <button className="plus-btn" onClick={() => {
-                        if (!requireAuth()) return
                         addToCart(item._id)
                       }}>
                         +
@@ -99,7 +101,7 @@ const Cart = () => {
                 </div>
               )
             }
-          })}
+          )}
         </div>
 
         <div className="cart-summary">
