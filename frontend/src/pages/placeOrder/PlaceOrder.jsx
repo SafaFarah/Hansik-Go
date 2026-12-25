@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import './PlaceOrder.css'
 import { StoreContext } from '../../context/StoreContext';
 import { toast } from 'react-toastify'
@@ -13,20 +13,25 @@ const PlaceOrder = () => {
   const total = calculateOrderTotal(subtotal)
 
 
-  const [data, setData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    street: '',
-    city: '',
-    state: '',
-    zipCode: '',
-    country: '',
-    phone: ''
+  const [data, setData] = useState(() => {
+    const savedData = sessionStorage.getItem('checkoutData')
+
+    return savedData
+      ? JSON.parse(savedData)
+      : {
+        firstName: '',
+        lastName: '',
+        email: '',
+        street: '',
+        city: '',
+        state: '',
+        zipCode: '',
+        country: '',
+        phone: ''
+      }
   })
 
   const [isLoading, setIsLoading] = useState(false)
-  const [pendingOrderId, setPendingOrderId] = useState(null)
 
   // Update the corresponding form field
   const onChangeHandler = (event) => {
@@ -38,28 +43,32 @@ const PlaceOrder = () => {
     }))
   }
 
+  useEffect(() => {
+    sessionStorage.setItem('checkoutData', JSON.stringify(data))
+  }, [data])
+
   const onSubmitHandler = async (event) => {
     event.preventDefault()
     if (isLoading) return
+
+    if (subtotal <= 0) {
+      toast.error('Your cart is empty.')
+      return
+    }
     setIsLoading(true)
-
     try {
-      let orderId = pendingOrderId
-      // Create the order only if we don't already have one
-      if (!orderId) {
-        const orderResponse = await api.post('/order/place', {
-          address: data
-        })
-        orderId = orderResponse.data.orderId
-        setPendingOrderId(orderId)
-      }
-
-      // Create a Stripe Checkout Session for this order
+      // Create a new order
+      const orderResponse = await api.post('/order/place', {
+        address: data
+      })
+      const orderId = orderResponse.data.orderId
+      // Create Stripe Checkout Session
       const paymentResponse = await api.post('/order/payment', {
         orderId
       })
-
-      // Redirect the customer to Stripe Checkout
+      if (!paymentResponse.data.sessionUrl) {
+        throw new Error('Payment session URL is missing.')
+      }
       window.location.href = paymentResponse.data.sessionUrl
     } catch (error) {
       console.error('Checkout error:', error)
@@ -69,6 +78,7 @@ const PlaceOrder = () => {
       }
       toast.error(
         error.response?.data?.message ||
+        error.message ||
         'Something went wrong. Please try again.'
       )
     } finally {
@@ -160,7 +170,6 @@ const PlaceOrder = () => {
         />
       </section>
 
-
       <section className="place-order-right">
         <div className="cart-summary">
           <h2>Cart Total</h2>
@@ -190,5 +199,4 @@ const PlaceOrder = () => {
     </form>
   )
 }
-
 export default PlaceOrder
