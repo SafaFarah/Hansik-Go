@@ -12,7 +12,6 @@ const PlaceOrder = () => {
   const deliveryFee = calculateDeliveryFee(subtotal)
   const total = calculateOrderTotal(subtotal)
 
-
   const [data, setData] = useState(() => {
     const savedData = sessionStorage.getItem('checkoutData')
 
@@ -44,6 +43,40 @@ const PlaceOrder = () => {
   }
 
   useEffect(() => {
+    const handlePageShow = async () => {
+      const wasRedirected =
+        sessionStorage.getItem('checkoutRedirected')
+      const orderId = sessionStorage.getItem('pendingOrderId')
+
+      if (!wasRedirected || !orderId) return
+
+      try {
+        await api.post('/order/cancel', { orderId })
+
+        sessionStorage.removeItem('pendingOrderId')
+        sessionStorage.removeItem('checkoutRedirected')
+
+        toast.info('Checkout closed. You can try again.')
+
+      } catch (error) {
+        console.error('Checkout cancellation error:', error)
+
+        if (error.response?.status === 409) {
+          toast.info('Check My Orders to confirm your payment status.')
+        } else {
+          toast.warning('Please check My Orders before trying again.')
+        }
+      }
+    }
+    window.addEventListener('pageshow', handlePageShow)
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow)
+    }
+  }, [])
+
+
+  useEffect(() => {
     sessionStorage.setItem('checkoutData', JSON.stringify(data))
   }, [data])
 
@@ -69,7 +102,11 @@ const PlaceOrder = () => {
       if (!paymentResponse.data.sessionUrl) {
         throw new Error('Payment session URL is missing.')
       }
-      window.location.href = paymentResponse.data.sessionUrl
+      sessionStorage.setItem('pendingOrderId', orderId)
+      sessionStorage.setItem('checkoutRedirected', 'true')
+
+      window.location.assign(paymentResponse.data.sessionUrl)
+
     } catch (error) {
       console.error('Checkout error:', error)
       if (error.response?.status === 401) {

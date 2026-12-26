@@ -4,94 +4,13 @@ import { useSearchParams, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import api from '../../services/api'
 import './Verify.css'
-import { LoaderCircle, CircleCheck, CircleX, Clock3, LockKeyhole, SearchX, TriangleAlert, ArrowRight, CreditCard, ShoppingBag, RotateCcw } from 'lucide-react'
+import { LoaderCircle, CircleCheck, CircleX, Clock3, LockKeyhole, SearchX, TriangleAlert, ArrowRight, ShoppingBag, RotateCcw } from 'lucide-react'
 
 const Verify = () => {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const [status, setStatus] = useState('checking')
   const { token, setShowLogin, requireAuth } = useContext(StoreContext)
-  const [isRetrying, setIsRetrying] = useState(false)
-
-  const handleRetryPayment = async () => {
-    const orderId = searchParams.get('orderId')
-
-    if (!orderId) {
-      setStatus('error')
-      return
-    }
-
-    if (isRetrying) return
-    setIsRetrying(true)
-
-    try {
-      // Create a new Stripe Checkout Session for the existing order
-      const response = await api.post('/order/payment', {
-        orderId
-      })
-
-      if (!response.data.sessionUrl) {
-        toast.error('Unable to start payment. Please try again.')
-        return
-      }
-
-      // Redirect to Stripe Checkout again
-      window.location.href = response.data.sessionUrl
-    } catch (error) {
-      console.error('Retry payment error:', error)
-
-      if (error.response?.status === 401) {
-        setStatus('unauthorized')
-        return
-      }
-
-      if (error.response?.status === 404) {
-        setStatus('not-found')
-        return
-      }
-      // Show the backend's message for known API errors
-      toast.error(
-        error.response?.data?.message ||
-        'Unable to start payment. Please try again.'
-      )
-    } finally {
-      setIsRetrying(false)
-    }
-  }
-
-  const handleCancelOrder = async () => {
-    if (!requireAuth()) return
-    const orderId = searchParams.get('orderId')
-
-    if (!orderId) {
-      navigate('/cart')
-      return
-    }
-
-    try {
-      // Cancel the unpaid order
-      const response = await api.post('/order/cancel', {
-        orderId
-      })
-      if (!response.data.success) {
-        toast.error(
-          response.data.message ||
-          'Unable to cancel the order.'
-        )
-        return
-      }
-      // Return to the cart after cancelling the order
-      navigate('/cart')
-
-    } catch (error) {
-      console.error('Cancel order error:', error)
-
-      toast.error(
-        error.response?.data?.message ||
-        'Unable to cancel the order.'
-      )
-    }
-  }
 
   useEffect(() => {
     let timeoutId
@@ -102,24 +21,47 @@ const Verify = () => {
       const orderId = searchParams.get('orderId')
       const success = searchParams.get('success')
 
-      // Make sure the order ID exists
       if (!orderId) {
         setStatus('error')
         return
       }
 
-      //  Customer cancelled Stripe Checkout
-      if (success === 'false') {
-        setStatus('cancelled')
-        return
-      }
-
-      // Wait for the user to log in
       if (!token) {
         setStatus('unauthorized')
         return
       }
 
+      // Customer returned from Stripe cancellation URL.
+      if (success === 'false') {
+        try {
+          await api.post('/order/cancel', { orderId })
+
+          sessionStorage.removeItem('pendingOrderId')
+          sessionStorage.removeItem('checkoutRedirected')
+
+          setStatus('cancelled')
+        } catch (error) {
+          console.error('Order cancellation error:', error)
+
+          if (error.response?.status === 409) {
+            // Check whether the payment was completed.
+            try {
+              const response = await api.get(`/order/${orderId}`)
+
+              if (response.data.paymentStatus === 'paid') {
+                sessionStorage.removeItem('pendingOrderId')
+                sessionStorage.removeItem('checkoutRedirected')
+                setStatus('success')
+                return
+              }
+            } catch (verificationError) {
+              console.error('Payment verification error:', verificationError)
+            }
+          }
+          setStatus('error')
+        }
+        return
+      }
       setStatus('checking')
 
       try {
@@ -128,10 +70,19 @@ const Verify = () => {
 
         // Payment confirmed by the Stripe webhook
         if (response.data.paymentStatus === 'paid') {
+          sessionStorage.removeItem('pendingOrderId')
+          sessionStorage.removeItem('checkoutRedirected')
           setStatus('success')
           return
         }
 
+        if (
+          response.data.orderStatus === 'cancelled' ||
+          response.data.paymentStatus === 'cancelled'
+        ) {
+          setStatus('cancelled')
+          return
+        }
         // Payment is still pending
         attempts += 1
 
@@ -147,6 +98,11 @@ const Verify = () => {
         // Token is missing or expired
         if (error.response?.status === 401) {
           setStatus('unauthorized')
+          return
+        }
+
+        if (error.response?.status === 404) {
+          setStatus('not-found')
           return
         }
 
@@ -197,7 +153,10 @@ const Verify = () => {
           <p>
             Your payment was confirmed and your order is now being processed.
           </p>
-          <button onClick={() => navigate('/')}>
+          <button onClick={() => {
+            if (!requireAuth()) return
+            navigate('/cart')
+          }}>
             <ShoppingBag size={18} />
             Continue Shopping
             <ArrowRight size={17} />
@@ -214,36 +173,20 @@ const Verify = () => {
           <div className="verify-icon cancelled-icon">
             <CircleX size={48} />
           </div>
-          <h2>Payment cancelled</h2>
+          <h2>Order cancelled</h2>
           <p>
-            Your order is still waiting for payment. You can try again whenever
-            you're ready.
+            Your previous order has been cancelled.
+            You can update your cart and place a new order.
           </p>
-          <div className="actions">
-            <button
-              onClick={handleRetryPayment}
-              disabled={isRetrying}
-            >
-              {isRetrying ? (
-                <>
-                  <LoaderCircle className="spin" size={18} />
-                  Loading...
-                </>
-              ) : (
-                <>
-                  <CreditCard size={18} />
-                  Pay Again
-                </>
-              )}
-            </button>
-            <button
-              className="secondary-btn"
-              onClick={handleCancelOrder}
-            >
-              <RotateCcw size={18} />
-              Return to Cart
-            </button>
-          </div>
+
+          <button onClick={() => {
+            if (!requireAuth()) return
+            navigate('/cart')
+          }}>
+            <ShoppingBag size={18} />
+            Return to Cart
+            <ArrowRight size={17} />
+          </button>
         </div>
       </div>
     )
