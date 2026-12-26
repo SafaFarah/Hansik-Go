@@ -1,4 +1,5 @@
 import OrderModel from '../models/orderModel.js'
+import stripe from '../config/stripe.js'
 
 /**
  * Retrieves a specific order belonging to the logged-in user.
@@ -67,20 +68,19 @@ const getUserOrders = async (req, res) => {
 const cancelOrder = async (req, res) => {
     try {
         const { orderId } = req.body
-        const userId = req.userId
 
-        // Validate the order ID
         if (!orderId) {
             return res.status(400).json({
                 success: false,
                 message: 'Order ID is required.'
             })
         }
-        // Find the order belonging to the logged-in user.
+
         const order = await OrderModel.findOne({
             _id: orderId,
-            userId
+            userId: req.userId
         })
+
         if (!order) {
             return res.status(404).json({
                 success: false,
@@ -88,18 +88,75 @@ const cancelOrder = async (req, res) => {
             })
         }
 
-        // Prevent cancellation of paid orders.
         if (order.paymentStatus === 'paid') {
-            return res.status(400).json({
+            return res.status(409).json({
                 success: false,
-                message: 'Paid orders cannot be cancelled this way.'
+                message: 'Paid orders cannot be cancelled.'
             })
         }
 
-        // Mark the order as cancelled.
-        order.paymentStatus = 'failed'
-        order.orderStatus = 'cancelled'
-        await order.save()
+        if (order.orderStatus === 'cancelled') {
+            return res.status(200).json({
+                success: true,
+                message: 'Order is already cancelled.'
+            })
+        }
+
+        if (order.stripeSessionId) {
+            let session = await stripe.checkout.sessions.retrieve(
+                order.stripeSessionId
+            )
+
+            if (session.payment_status === 'paid') {
+                return res.status(409).json({
+                    success: false,
+                    message: 'Order has already been paid.'
+                })
+            }
+
+            if (session.status === 'complete') {
+                return res.status(409).json({
+                    success: false,
+                    message: 'Payment is still being processed.'
+                })
+            }
+
+            if (session.status === 'open') {
+                await stripe.checkout.sessions.expire(session.id)
+
+                session = await stripe.checkout.sessions.retrieve(session.id)
+            }
+
+            if (session.status !== 'expired') {
+                return res.status(409).json({
+                    success: false,
+                    message: 'Unable to cancel the payment session.'
+                })
+            }
+        }
+
+        const cancelledOrder = await OrderModel.findOneAndUpdate(
+            {
+                _id: orderId,
+                userId: req.userId,
+                paymentStatus: 'pending',
+                orderStatus: 'pending'
+            },
+            {
+                $set: {
+                    paymentStatus: 'cancelled',
+                    orderStatus: 'cancelled'
+                }
+            },
+            { new: true }
+        )
+
+        if (!cancelledOrder) {
+            return res.status(409).json({
+                success: false,
+                message: 'Order status changed. Please check your order.'
+            })
+        }
 
         return res.status(200).json({
             success: true,

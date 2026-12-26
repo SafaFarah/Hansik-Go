@@ -44,6 +44,35 @@ const createCheckoutSession = async (req, res) => {
         message: 'Cannot pay for a cancelled order.'
       })
     }
+
+    // Reuse an existing active Stripe Checkout Session.
+    if (order.stripeSessionId) {
+      const existingSession = await stripe.checkout.sessions.retrieve(
+        order.stripeSessionId
+      )
+
+      if (existingSession.payment_status === 'paid') {
+        return res.status(409).json({
+          success: false,
+          message: 'Order has already been paid.'
+        })
+      }
+
+      if (existingSession.status === 'open') {
+        return res.status(200).json({
+          success: true,
+          sessionUrl: existingSession.url
+        })
+      }
+
+      if (existingSession.status === 'complete') {
+        return res.status(409).json({
+          success: false,
+          message: 'Payment is still being processed.'
+        })
+      }
+    }
+
     // Convert order items into Stripe line items.
     const lineItems = order.items.map((item) => ({
       price_data: {
@@ -80,6 +109,8 @@ const createCheckoutSession = async (req, res) => {
         orderId: order._id.toString()
       }
     })
+    order.stripeSessionId = session.id
+    await order.save()
 
     //  Return the Stripe Checkout URL
     return res.status(200).json({
@@ -117,10 +148,10 @@ const handleStripeWebhook = async (req, res) => {
   }
 
   try {
-    // Handle successful Checkout payments
-    if (event.type === 'checkout.session.completed') {
+    if (event.type === 'checkout.session.completed' ||
+      event.type === 'checkout.session.async_payment_succeeded') {
       const session = event.data.object
-      const orderId = session.metadata.orderId
+      const orderId = session.metadata?.orderId
 
       if (!orderId) {
         return res.status(400).json({
@@ -128,36 +159,32 @@ const handleStripeWebhook = async (req, res) => {
           message: 'Order ID is missing from Stripe session.'
         })
       }
-      const order = await OrderModel.findById(orderId)
-      if (!order) {
-        return res.status(404).json({
-          success: false,
-          message: 'Order not found.'
+      if (session.payment_status !== 'paid') {
+        return res.status(200).json({
+          received: true
         })
       }
+      const order = await OrderModel.findOne({
+        _id: orderId,
+        stripeSessionId: session.id
+      })
 
-      // Prevent processing the same payment twice.
+      if (!order) {
+        console.warn('Stripe session does not match an order:', session.id)
+
+        return res.status(200).json({
+          received: true
+        })
+      }
       if (order.paymentStatus === 'paid') {
         return res.status(200).json({
           received: true
         })
       }
-
-      // Record late payments without reactivating cancelled orders.
-      if (order.orderStatus === 'cancelled') {
-        order.paymentStatus = 'paid'
-        await order.save()
-
-        return res.status(200).json({
-          received: true
-        })
-      }
-
-      // Mark the order as paid and ready for processing.
       order.paymentStatus = 'paid'
       order.orderStatus = 'processing'
       await order.save()
-      // Clear the user's cart after successful payment.
+
       await UserModel.findByIdAndUpdate(order.userId, {
         cartData: {}
       })

@@ -17,7 +17,7 @@ const orderSchema = new mongoose.Schema(
     amountCent: { type: Number, required: true, min: 0 },
     deliveryFeeCent: { type: Number, required: true, min: 0 },
     totalAmountCent: { type: Number, required: true, min: 0 },
-    
+
     address: {
       firstName: { type: String, required: true },
       lastName: { type: String, required: true },
@@ -29,7 +29,15 @@ const orderSchema = new mongoose.Schema(
       country: { type: String, required: true },
       phone: { type: String, required: true }
     },
-    paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
+    paymentStatus: {
+      type: String,
+      enum: ['pending', 'paid', 'failed', 'cancelled'],
+      default: 'pending'
+    },
+    stripeSessionId: {
+      type: String,
+      default: null
+    },
     orderStatus: {
       type: String,
       enum: ['pending', 'processing', 'out_for_delivery', 'delivered', 'cancelled'], default: 'pending'
