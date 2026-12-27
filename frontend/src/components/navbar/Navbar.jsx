@@ -8,7 +8,7 @@ import { StoreContext } from '../../context/StoreContext';
 export const Navbar = ({ setShowLogin }) => {
 
     const location = useLocation();
-    const { getTotalCartAmount, token, setToken, requireAuth } = useContext(StoreContext);
+    const { cartItems, token, setToken, requireAuth } = useContext(StoreContext);
     const [showProfileMenu, setShowProfileMenu] = useState(false)
     const navigate = useNavigate()
 
@@ -59,7 +59,7 @@ export const Navbar = ({ setShowLogin }) => {
                     >
                         <ShoppingBasketIcon />
                     </button>
-                    <div className={getTotalCartAmount() === 0 ? "" : 'dot'}></div>
+                    <div className={Object.values(cartItems).some(quantity => quantity > 0) ? 'dot' : ''}></div>
                 </div>
                 {!token ? (
                     <button
