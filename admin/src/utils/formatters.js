@@ -10,9 +10,12 @@ export const formatPrice = (priceCent) => {
 export const formatDate = (date) => {
     if (!date) return 'N/A'
 
-    return new Date(date).toLocaleDateString('en-US', {
+    return new Date(date).toLocaleString('en-US', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
     })
 }
