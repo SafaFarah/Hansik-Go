@@ -20,7 +20,11 @@ const LoginPopup = ({ setShowLogin }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const redirectPath = location.state?.from
-    ? `${location.state.from.pathname}${location.state.from.search}${location.state.from.hash}`
+    ? {
+      pathname: location.state.from.pathname,
+      search: location.state.from.search || '',
+      hash: location.state.from.hash || ''
+    }
     : '/'
   const [forgotPassword, setForgotPassword] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
@@ -99,10 +103,9 @@ const LoginPopup = ({ setShowLogin }) => {
       <form onSubmit={forgotPassword ? onForgotPasswordHandler : onSubmitHandler} className='login-popup-container'>
         <div className="login-popup-title">
           <h2>{currentState}</h2>
-          <button type="button" className="close-popup"
-            onClick={() => setShowLogin(false)}
-          >
-            <X size={20}/>
+          <button type="button" className="close-popup" disabled={isLoading} aria-label="Close login popup"
+            onClick={() => setShowLogin(false)}>
+            <X size={20} />
           </button>
         </div>
 
@@ -147,7 +150,7 @@ const LoginPopup = ({ setShowLogin }) => {
             </>
           )}
         </div>
-        <button className="login-button"disabled={isLoading}>
+        <button className="login-button" disabled={isLoading}>
           {isLoading
             ? 'Please wait...'
             : forgotPassword
