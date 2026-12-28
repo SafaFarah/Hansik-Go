@@ -18,6 +18,13 @@
   overflow: hidden;
 }
 
+.add-item,
+.food-item-counter button {
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
 .add-item {
   position: absolute;
   right: 15px;
@@ -28,8 +35,8 @@
   align-items: center;
   justify-content: center;
   background-color: white;
-  cursor: pointer;
   border-radius: 50%;
+  border: 1px solid #02642B;
 }
 
 .add-item svg {
@@ -57,7 +64,6 @@
   align-items: center;
   justify-content: center;
   background-color: rgb(178, 207, 178);
-  cursor: pointer;
   border-radius: 50%;
 }
 .food-item-counter .add svg{
@@ -72,7 +78,6 @@
   align-items: center;
   justify-content: center;
   background-color: rgb(231, 152, 152);
-  cursor: pointer;
   border-radius: 50%;
 }
 .food-item-counter .minus svg{

@@ -5,33 +5,45 @@ import { StoreContext } from '../../context/StoreContext'
 
 const FoodItem = ({ id, name, image, priceCent, description }) => {
 
-    const { cartItems, addToCart, removeFromCart, requireAuth } = useContext(StoreContext);
+    const { cartItems, addToCart, removeFromCart } = useContext(StoreContext);
 
     return (
         <article className='food-item'>
             <div className='food-item-img-container'>
-                <img className='food-item-img' src={`${import.meta.env.VITE_SERVER_URL}/images/${image}`} alt={name} />
+                <img
+                    className="food-item-img"
+                    src={`${import.meta.env.VITE_SERVER_URL}/images/${image}`}
+                    alt={name}
+                    loading="lazy"
+                    decoding="async"
+                />
                 {!cartItems[id]
-                    ? <div className='add-item' onClick={() => {
-                        if (!requireAuth()) return
-                        addToCart(id)
-                    }}>
+                    ? <button
+                        type="button"
+                        className="add-item"
+                        onClick={() => addToCart(id)}
+                        aria-label={`Add ${name} to cart`}
+                    >
                         <PlusIcon />
-                    </div>
+                    </button>
                     : <div className='food-item-counter'>
-                        <div className='add' onClick={() => {
-                            if (!requireAuth()) return
-                            addToCart(id)
-                        }}>
+                        <button
+                            type="button"
+                            className="add"
+                            onClick={() => addToCart(id)}
+                            aria-label={`Increase ${name} quantity`}
+                        >
                             <PlusIcon />
-                        </div>
+                        </button>
                         <p>{cartItems[id]}</p>
-                        <div className='minus' onClick={() => {
-                            if (!requireAuth()) return
-                            removeFromCart(id)
-                        }}>
+                        <button
+                            type="button"
+                            className="minus"
+                            onClick={() => removeFromCart(id)}
+                            aria-label={`Decrease ${name} quantity`}
+                        >
                             <MinusIcon />
-                        </div>
+                        </button>
                     </div>
                 }
             </div>
