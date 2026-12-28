@@ -15,9 +15,11 @@ const Cart = () => {
   const total = subtotal + deliveryFee
   const navigate = useNavigate();
 
-  const hasItems = Object.values(cartItems).some(
-    quantity => quantity > 0
+  const cartProducts = food_list.filter(
+    item => cartItems[item._id] > 0
   )
+
+  const hasItems = cartProducts.length > 0
 
   if (isFoodLoading || isCartLoading) {
     return <div className="cart-loading">Loading cart...</div>
@@ -57,52 +59,50 @@ const Cart = () => {
       <h1 className="cart-heading">Your Order</h1>
       <div className="cart-content">
         <div className="cart-list">
-          {food_list
-            .filter(item => cartItems[item._id] > 0)
-            .map((item) => {
-              return (
-                <div key={item._id} className="cart-card">
-                  <div className="cart-image">
-                    <img src={`${import.meta.env.VITE_SERVER_URL}/images/${item.image}`} alt={item.name} />
-                  </div>
-
-                  <div className="cart-info">
-                    <h3>{item.name}</h3>
-                    <p className="item-price">{formatPrice(item.priceCent)}</p>
-                  </div>
-
-                  <div className="cart-actions">
-                    <div className="quantity">
-                      {cartItems[item._id] === 1 ? (
-                        <button className="delete-btn" aria-label={`Remove ${item.name} from cart`} onClick={() => {
-                          removeFromCart(item._id)
-                        }}>
-                          <Trash2 />
-                        </button>
-                      ) : (
-                        <button className="minus-btn" aria-label={`Decrease ${item.name} quantity`} onClick={() => {
-                          removeFromCart(item._id)
-                        }}>
-                          -
-                        </button>
-                      )}
-                      <span>{cartItems[item._id]}</span>
-
-                      <button className="plus-btn" aria-label={`Increase ${item.name} quantity`} onClick={() => {
-                        addToCart(item._id)
-                      }}>
-                        +
-                      </button>
-                    </div>
-
-                    <p className="item-total">
-                      {formatPrice(item.priceCent * cartItems[item._id])}
-                    </p>
-                  </div>
+          {cartProducts.map((item) => {
+            return (
+              <div key={item._id} className="cart-card">
+                <div className="cart-image">
+                  <img src={`${import.meta.env.VITE_SERVER_URL}/images/${item.image}`} alt={item.name} />
                 </div>
-              )
-            }
-            )}
+
+                <div className="cart-info">
+                  <h3>{item.name}</h3>
+                  <p className="item-price">{formatPrice(item.priceCent)}</p>
+                </div>
+
+                <div className="cart-actions">
+                  <div className="quantity">
+                    {cartItems[item._id] === 1 ? (
+                      <button className="delete-btn" aria-label={`Remove ${item.name} from cart`} onClick={() => {
+                        removeFromCart(item._id)
+                      }}>
+                        <Trash2 />
+                      </button>
+                    ) : (
+                      <button className="minus-btn" aria-label={`Decrease ${item.name} quantity`} onClick={() => {
+                        removeFromCart(item._id)
+                      }}>
+                        -
+                      </button>
+                    )}
+                    <span>{cartItems[item._id]}</span>
+
+                    <button className="plus-btn" aria-label={`Increase ${item.name} quantity`} onClick={() => {
+                      addToCart(item._id)
+                    }}>
+                      +
+                    </button>
+                  </div>
+
+                  <p className="item-total">
+                    {formatPrice(item.priceCent * cartItems[item._id])}
+                  </p>
+                </div>
+              </div>
+            )
+          }
+          )}
         </div>
 
         <div className="cart-summary">
