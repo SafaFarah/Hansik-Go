@@ -4,6 +4,7 @@ import { StoreContext } from '../../context/StoreContext'
 import { Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useNavigate } from 'react-router-dom'
 import { calculateDeliveryFee } from '../../utils/pricing'
+import { formatPrice } from '../../utils/formatters'
 
 
 const Cart = () => {
@@ -67,19 +68,19 @@ const Cart = () => {
 
                   <div className="cart-info">
                     <h3>{item.name}</h3>
-                    <p className="item-price">${(item.priceCent / 100).toFixed(2)}</p>
+                    <p className="item-price">{formatPrice(item.priceCent)}</p>
                   </div>
 
                   <div className="cart-actions">
                     <div className="quantity">
                       {cartItems[item._id] === 1 ? (
-                        <button className="delete-btn" onClick={() => {
+                        <button className="delete-btn" aria-label={`Remove ${item.name} from cart`} onClick={() => {
                           removeFromCart(item._id)
                         }}>
                           <Trash2 />
                         </button>
                       ) : (
-                        <button className="minus-btn" onClick={() => {
+                        <button className="minus-btn" aria-label={`Decrease ${item.name} quantity`} onClick={() => {
                           removeFromCart(item._id)
                         }}>
                           -
@@ -87,7 +88,7 @@ const Cart = () => {
                       )}
                       <span>{cartItems[item._id]}</span>
 
-                      <button className="plus-btn" onClick={() => {
+                      <button className="plus-btn" aria-label={`Increase ${item.name} quantity`} onClick={() => {
                         addToCart(item._id)
                       }}>
                         +
@@ -95,13 +96,13 @@ const Cart = () => {
                     </div>
 
                     <p className="item-total">
-                      ${((item.priceCent / 100) * cartItems[item._id]).toFixed(2)}
+                      {formatPrice(item.priceCent * cartItems[item._id])}
                     </p>
                   </div>
                 </div>
               )
             }
-          )}
+            )}
         </div>
 
         <div className="cart-summary">

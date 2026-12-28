@@ -1,5 +1,4 @@
 import './AppDownload.css'
-import { FaGooglePlay } from 'react-icons/fa'
 import { assets } from '../../assets/assets'
 
 const AppDownload = () => {
