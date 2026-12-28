@@ -21,7 +21,7 @@ const Home = () => {
         });
       }
     }
-  }, [location]);
+  }, [location.hash]);
   
   const [category, setCategory] = useState("All");
 

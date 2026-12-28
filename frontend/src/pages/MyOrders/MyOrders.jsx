@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import { Package, CalendarDays, ShoppingBag, CreditCard, ReceiptText, Clock3, CircleCheck, Truck, XCircle, ClipboardList, LoaderCircle } from 'lucide-react'
+import { Package, CalendarDays, ShoppingBag, Clock3, CircleCheck, Truck, XCircle, ClipboardList, LoaderCircle } from 'lucide-react'
 import { formatDate, formatPrice } from '../../utils/formatters'
 import api from '../../services/api'
 import { useNavigate } from 'react-router-dom'
@@ -50,9 +50,9 @@ const MyOrders = () => {
         }
     }
     // Format status text for the customer
-    const formatStatus = (status) => {
-        return status.replaceAll('_', ' ')
-    }
+const formatStatus = (status = 'pending') => {
+    return status.replaceAll('_', ' ')
+}
 
     // Loading state
     if (isLoading) {

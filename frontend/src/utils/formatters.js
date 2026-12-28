@@ -6,7 +6,7 @@ export const formatPrice = (priceCent = 0) => {
 }
 
 export const formatDate = (date) => {
-    if (!date) return 'N/A'
+    if (!date || Number.isNaN(new Date(date).getTime())) return 'N/A'
 
     return new Date(date).toLocaleString('en-US', {
         year: 'numeric',
