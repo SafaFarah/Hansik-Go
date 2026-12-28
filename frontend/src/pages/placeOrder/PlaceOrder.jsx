@@ -6,31 +6,33 @@ import { LoaderCircle } from 'lucide-react'
 import { calculateDeliveryFee, calculateOrderTotal } from '../../utils/pricing'
 import api from '../../services/api'
 
+const initialFormData = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  street: '',
+  city: '',
+  state: '',
+  zipCode: '',
+  country: '',
+  phone: ''
+}
+
 const PlaceOrder = () => {
 
-  const { getTotalCartAmount, setShowLogin } = useContext(StoreContext);
+  const { getTotalCartAmount, setShowLogin, setToken } = useContext(StoreContext);
   const subtotal = getTotalCartAmount();
   const deliveryFee = calculateDeliveryFee(subtotal)
   const total = calculateOrderTotal(subtotal)
 
   const [data, setData] = useState(() => {
-    const emptyData = {
-      firstName: '',
-      lastName: '',
-      email: '',
-      street: '',
-      city: '',
-      state: '',
-      zipCode: '',
-      country: '',
-      phone: ''
-    }
-
     try {
       const savedData = sessionStorage.getItem('checkoutData')
-      return savedData ? { ...emptyData, ...JSON.parse(savedData) } : emptyData
+      return savedData
+        ? { ...initialFormData, ...JSON.parse(savedData) }
+        : initialFormData
     } catch {
-      return emptyData
+      return initialFormData
     }
   })
 
@@ -46,6 +48,7 @@ const PlaceOrder = () => {
     }))
   }
 
+  // Handle returning from Stripe Checkout without completing payment.
   useEffect(() => {
     const handlePageShow = async () => {
 
@@ -67,6 +70,8 @@ const PlaceOrder = () => {
         console.error('Checkout cancellation error:', error)
 
         if (error.response?.status === 409) {
+          sessionStorage.removeItem('pendingOrderId')
+          sessionStorage.removeItem('checkoutRedirected')
           toast.info('Check My Orders to confirm your payment status.')
         } else {
           toast.warning('Please check My Orders before trying again.')
@@ -123,6 +128,8 @@ const PlaceOrder = () => {
       setIsLoading(false)
 
       if (error.response?.status === 401) {
+        localStorage.removeItem('token')
+        setToken('')
         setShowLogin(true)
         return
       }
