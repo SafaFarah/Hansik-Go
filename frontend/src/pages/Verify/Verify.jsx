@@ -12,6 +12,11 @@ const Verify = () => {
   const [status, setStatus] = useState('checking')
   const { token, setShowLogin, requireAuth } = useContext(StoreContext)
 
+  const clearCheckoutSession = () => {
+    sessionStorage.removeItem('pendingOrderId')
+    sessionStorage.removeItem('checkoutRedirected')
+  }
+
   useEffect(() => {
     let timeoutId
     let attempts = 0
@@ -35,10 +40,7 @@ const Verify = () => {
       if (success === 'false') {
         try {
           await api.post('/order/cancel', { orderId })
-
-          sessionStorage.removeItem('pendingOrderId')
-          sessionStorage.removeItem('checkoutRedirected')
-
+          clearCheckoutSession()
           setStatus('cancelled')
         } catch (error) {
           console.error('Order cancellation error:', error)
@@ -49,8 +51,7 @@ const Verify = () => {
               const response = await api.get(`/order/${orderId}`)
 
               if (response.data.paymentStatus === 'paid') {
-                sessionStorage.removeItem('pendingOrderId')
-                sessionStorage.removeItem('checkoutRedirected')
+                clearCheckoutSession()
                 setStatus('success')
                 return
               }
@@ -70,8 +71,7 @@ const Verify = () => {
 
         // Payment confirmed by the Stripe webhook
         if (response.data.paymentStatus === 'paid') {
-          sessionStorage.removeItem('pendingOrderId')
-          sessionStorage.removeItem('checkoutRedirected')
+          clearCheckoutSession()
           setStatus('success')
           return
         }
@@ -80,6 +80,7 @@ const Verify = () => {
           response.data.orderStatus === 'cancelled' ||
           response.data.paymentStatus === 'cancelled'
         ) {
+          clearCheckoutSession()
           setStatus('cancelled')
           return
         }
@@ -158,7 +159,7 @@ const Verify = () => {
             navigate('/cart')
           }}>
             <ShoppingBag size={18} />
-            Continue Shopping
+            Return to Cart
             <ArrowRight size={17} />
           </button>
         </div>
