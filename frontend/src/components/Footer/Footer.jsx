@@ -1,6 +1,5 @@
 import './Footer.css'
-import { SiFacebook, SiX } from "@icons-pack/react-simple-icons"
-import { FaLinkedin } from "react-icons/fa";
+import { SiFacebook, SiInstagram, SiTiktok } from "@icons-pack/react-simple-icons"
 import { assets } from '../../assets/assets'
 import { Link } from 'react-router-dom'
 
@@ -16,16 +15,14 @@ const Footer = () => {
                         Explore traditional dishes, discover new favorites, and enjoy fast,
                         reliable delivery made with quality and care.</p>
                     <nav className="footer-social-icons" aria-label="Social media">
-                        <a href="...">
+                        <a href="#" aria-label="Facebook">
                             <SiFacebook />
                         </a>
-
-                        <a href="...">
-                            <SiX />
+                        <a href="#" aria-label="Instagram">
+                            <SiInstagram />
                         </a>
-
-                        <a href="...">
-                            <FaLinkedin />
+                        <a href="#" aria-label="TikTok">
+                            <SiTiktok />
                         </a>
                     </nav>
                 </section>
@@ -42,7 +39,7 @@ const Footer = () => {
                     <h2>GET IN TOUCH</h2>
                     <ul>
                         <li>
-                            <a href="tel:+96600000000">
+                            <a href="tel:+97100000000">
                                 +971 00 000 000
                             </a>
                         </li>
@@ -55,7 +52,7 @@ const Footer = () => {
                 </section>
             </div>
             <hr />
-            <small className='footer-copyright'>Copyright &copy; 2026 HansikGo.com, All Rights Reserved.</small>
+            <small className='footer-copyright'>Copyright &copy; {new Date().getFullYear()} HansikGo.com, All Rights Reserved.</small>
         </footer>
     )
 }
