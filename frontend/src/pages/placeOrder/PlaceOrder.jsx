@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import './PlaceOrder.css'
 import { StoreContext } from '../../context/StoreContext';
 import { toast } from 'react-toastify'
+import { LoaderCircle } from 'lucide-react'
 import { calculateDeliveryFee, calculateOrderTotal } from '../../utils/pricing'
 import api from '../../services/api'
 
@@ -13,21 +14,24 @@ const PlaceOrder = () => {
   const total = calculateOrderTotal(subtotal)
 
   const [data, setData] = useState(() => {
-    const savedData = sessionStorage.getItem('checkoutData')
+    const emptyData = {
+      firstName: '',
+      lastName: '',
+      email: '',
+      street: '',
+      city: '',
+      state: '',
+      zipCode: '',
+      country: '',
+      phone: ''
+    }
 
-    return savedData
-      ? JSON.parse(savedData)
-      : {
-        firstName: '',
-        lastName: '',
-        email: '',
-        street: '',
-        city: '',
-        state: '',
-        zipCode: '',
-        country: '',
-        phone: ''
-      }
+    try {
+      const savedData = sessionStorage.getItem('checkoutData')
+      return savedData ? { ...emptyData, ...JSON.parse(savedData) } : emptyData
+    } catch {
+      return emptyData
+    }
   })
 
   const [isLoading, setIsLoading] = useState(false)
@@ -44,6 +48,7 @@ const PlaceOrder = () => {
 
   useEffect(() => {
     const handlePageShow = async () => {
+
       const wasRedirected =
         sessionStorage.getItem('checkoutRedirected')
       const orderId = sessionStorage.getItem('pendingOrderId')
@@ -82,12 +87,14 @@ const PlaceOrder = () => {
 
   const onSubmitHandler = async (event) => {
     event.preventDefault()
+
     if (isLoading) return
 
     if (subtotal <= 0) {
       toast.error('Your cart is empty.')
       return
     }
+
     setIsLoading(true)
     try {
       // Create a new order
@@ -95,6 +102,9 @@ const PlaceOrder = () => {
         address: data
       })
       const orderId = orderResponse.data.orderId
+      if (!orderId) {
+        throw new Error('Order creation failed. Please try again.')
+      }
       // Create Stripe Checkout Session
       const paymentResponse = await api.post('/order/payment', {
         orderId
@@ -109,131 +119,152 @@ const PlaceOrder = () => {
 
     } catch (error) {
       console.error('Checkout error:', error)
+
+      setIsLoading(false)
+
       if (error.response?.status === 401) {
         setShowLogin(true)
         return
       }
+
       toast.error(
         error.response?.data?.message ||
         error.message ||
         'Something went wrong. Please try again.'
       )
-    } finally {
-      setIsLoading(false)
     }
   }
 
   return (
-    <form className='place-order' onSubmit={onSubmitHandler}>
-      <section className='place-order-left'>
-        <h1>Delivery Information</h1>
-        <div className='multi-fields'>
-          <input
-            type="text"
-            name="firstName"
-            placeholder="First name"
-            value={data.firstName}
-            onChange={onChangeHandler}
-            required
-          />
-          <input
-            type="text"
-            name="lastName"
-            placeholder="Last name"
-            value={data.lastName}
-            onChange={onChangeHandler}
-            required
-          />
+    <>
+      {isLoading && (
+        <div className="checkout-overlay">
+          <div className="checkout-loader">
+            <LoaderCircle
+              className="loading-icon"
+              size={42}
+            />
+            <h3>Processing your order</h3>
+            <p>Please wait while we prepare your payment.</p>
+            <p>Do not close or refresh this page.</p>
+          </div>
         </div>
-        <input
-          type="email"
-          name="email"
-          placeholder="Email address"
-          value={data.email}
-          onChange={onChangeHandler}
-          required
-        />
-        <input
-          type="text"
-          name="street"
-          placeholder="Street"
-          value={data.street}
-          onChange={onChangeHandler}
-          required
-        />
-        <div className='multi-fields'>
+      )}
+      <form
+        className='place-order'
+        onSubmit={onSubmitHandler}
+        aria-busy={isLoading}
+      >
+        <section className='place-order-left'>
+          <h1>Delivery Information</h1>
+          <div className='multi-fields'>
+            <input
+              type="text"
+              name="firstName"
+              placeholder="First name"
+              value={data.firstName}
+              onChange={onChangeHandler}
+              required
+            />
+            <input
+              type="text"
+              name="lastName"
+              placeholder="Last name"
+              value={data.lastName}
+              onChange={onChangeHandler}
+              required
+            />
+          </div>
           <input
-            type="text"
-            name="city"
-            placeholder="City"
-            value={data.city}
+            type="email"
+            name="email"
+            placeholder="Email address"
+            value={data.email}
             onChange={onChangeHandler}
             required
           />
           <input
             type="text"
-            name="state"
-            placeholder="State"
-            value={data.state}
+            name="street"
+            placeholder="Street"
+            value={data.street}
             onChange={onChangeHandler}
             required
           />
-        </div>
-        <div className='multi-fields'>
+          <div className='multi-fields'>
+            <input
+              type="text"
+              name="city"
+              placeholder="City"
+              value={data.city}
+              onChange={onChangeHandler}
+              required
+            />
+            <input
+              type="text"
+              name="state"
+              placeholder="State"
+              value={data.state}
+              onChange={onChangeHandler}
+              required
+            />
+          </div>
+          <div className='multi-fields'>
+            <input
+              type="text"
+              name="zipCode"
+              placeholder="Zip code"
+              value={data.zipCode}
+              onChange={onChangeHandler}
+              required
+            />
+            <input
+              type="text"
+              name="country"
+              placeholder="Country"
+              value={data.country}
+              onChange={onChangeHandler}
+              required
+            />
+          </div>
           <input
-            type="text"
-            name="zipCode"
-            placeholder="Zip code"
-            value={data.zipCode}
+            type="tel"
+            name="phone"
+            placeholder="Phone"
+            value={data.phone}
             onChange={onChangeHandler}
             required
           />
-          <input
-            type="text"
-            name="country"
-            placeholder="Country"
-            value={data.country}
-            onChange={onChangeHandler}
-            required
-          />
-        </div>
-        <input
-          type="tel"
-          name="phone"
-          placeholder="Phone"
-          value={data.phone}
-          onChange={onChangeHandler}
-          required
-        />
-      </section>
+        </section>
 
-      <section className="place-order-right">
-        <div className="cart-summary">
-          <h2>Cart Total</h2>
-          <div className="summary-row">
-            <span>Subtotal</span>
-            <span>${subtotal.toFixed(2)}</span>
+        <section className="place-order-right">
+          <div className="cart-summary">
+            <h2>Cart Total</h2>
+            <div className="summary-row">
+              <span>Subtotal</span>
+              <span>${subtotal.toFixed(2)}</span>
+            </div>
+            <div className="summary-row">
+              <span>Delivery Fee</span>
+              <span>
+                {deliveryFee === 0 ? 'Free' : `$${deliveryFee.toFixed(2)}`}
+              </span>
+            </div>
+            <div className="summary-row total">
+              <strong>Total</strong>
+              <strong>${total.toFixed(2)}</strong>
+            </div>
+            <button
+              className="checkout-btn"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Processing...' : 'Proceed to Payment'}
+            </button>
           </div>
-          <div className="summary-row">
-            <span>Delivery Fee</span>
-            <span>
-              {deliveryFee === 0 ? 'Free' : `$${deliveryFee.toFixed(2)}`}
-            </span>
-          </div>
-          <div className="summary-row total">
-            <strong>Total</strong>
-            <strong>${total.toFixed(2)}</strong>
-          </div>
-          <button
-            className="checkout-btn"
-            type="submit"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Processing...' : 'Proceed to Payment'}
-          </button>
-        </div>
-      </section>
-    </form>
+        </section>
+      </form>
+    </>
   )
 }
 export default PlaceOrder
