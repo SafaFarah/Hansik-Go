@@ -12,13 +12,19 @@ const ResetPassword = () => {
     const [isLoading, setIsLoading] = useState(false)
     const [errorMessage, setErrorMessage] = useState('')
     const [successMessage, setSuccessMessage] = useState('')
+    const [isSuccess, setIsSuccess] = useState(false)
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+        if (isLoading) return
 
         setErrorMessage('')
         setSuccessMessage('')
 
+        if (password.length < 8) {
+            setErrorMessage('Password must be at least 8 characters.')
+            return
+        }
 
         if (password !== confirmPassword) {
             setErrorMessage('Passwords do not match.')
@@ -34,6 +40,7 @@ const ResetPassword = () => {
             )
 
             setSuccessMessage(response.data.message)
+            setIsSuccess(true)
 
             setTimeout(() => {
                 navigate('/')
@@ -85,7 +92,7 @@ const ResetPassword = () => {
                     <p className="reset-success">{successMessage}</p>
                 )}
 
-                <button type="submit" disabled={isLoading}>
+                <button type="submit" disabled={isLoading || isSuccess}>
                     {isLoading ? 'Updating...' : 'Reset Password'}
                 </button>
             </form>
